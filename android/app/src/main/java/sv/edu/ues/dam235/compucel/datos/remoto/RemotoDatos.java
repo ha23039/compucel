@@ -4,6 +4,7 @@ import java.util.List;
 
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
+import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
 /**
@@ -22,4 +23,10 @@ public interface RemotoDatos {
     void eliminarCliente(String id, Resultado<Void> resultado);
 
     void listarClientes(Resultado<List<ClienteEntity>> resultado);
+
+    void guardarRepuesto(RepuestoEntity repuesto, Resultado<Void> resultado);
+
+    void eliminarRepuesto(String id, Resultado<Void> resultado);
+
+    void listarRepuestos(Resultado<List<RepuestoEntity>> resultado);
 }

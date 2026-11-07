@@ -176,4 +176,65 @@ public class DaosTest {
         assertTrue(copia.activo);
         assertEquals(EstadoSync.SINCRONIZADO, copia.estadoSync);
     }
+
+    private RepuestoEntity repuesto(String codigo, String nombre, String categoria, double precio, int stock) {
+        RepuestoEntity r = RepuestoEntity.nuevo("a@b.co");
+        r.codigo = codigo;
+        r.nombre = nombre;
+        r.categoria = categoria;
+        r.precio = precio;
+        r.stock = stock;
+        db.repuestoDao().guardar(r);
+        return r;
+    }
+
+    private List<RepuestoEntity> filtrar(String texto, sv.edu.ues.dam235.compucel.datos.FiltroRepuestos f) throws InterruptedException {
+        sv.edu.ues.dam235.compucel.datos.RepuestoRepositorio repo =
+                new sv.edu.ues.dam235.compucel.datos.RepuestoRepositorio(db.repuestoDao(), null, () -> false, Runnable::run);
+        return valor(repo.lista(texto, f));
+    }
+
+    @Test
+    public void listaDeRepuestosBuscaPorNombreOCodigoYSaltaLosEliminados() throws Exception {
+        repuesto("PAN-001", "Pantalla OLED", "Pantallas", 85, 8);
+        repuesto("BAT-001", "Bateria iPhone", "Baterias", 30, 3);
+        RepuestoEntity borrado = repuesto("BAT-002", "Bateria vieja", "Baterias", 10, 3);
+        borrado.eliminado = true;
+        db.repuestoDao().guardar(borrado);
+        sv.edu.ues.dam235.compucel.datos.FiltroRepuestos sin = new sv.edu.ues.dam235.compucel.datos.FiltroRepuestos();
+        assertEquals(2, filtrar("", sin).size());
+        assertEquals(1, filtrar("pan", sin).size());
+        assertEquals(1, filtrar("bat-001", sin).size());
+    }
+
+    @Test
+    public void listaDeRepuestosFiltraPorCategoriaPrecioYEstadoDeStock() throws Exception {
+        repuesto("PAN-001", "Pantalla OLED", "Pantallas", 85, 8);
+        repuesto("BAT-001", "Bateria iPhone", "Baterias", 30, 3);
+        repuesto("CAR-001", "Cargador USB-C", "Cargadores", 12, 0);
+        sv.edu.ues.dam235.compucel.datos.FiltroRepuestos f = new sv.edu.ues.dam235.compucel.datos.FiltroRepuestos();
+        f.categorias.add("Baterias");
+        f.categorias.add("Cargadores");
+        assertEquals(2, filtrar("", f).size());
+        f.precioMin = 20;
+        assertEquals(1, filtrar("", f).size());
+        f.limpiar();
+        f.bajo = true;
+        f.agotado = true;
+        assertEquals(2, filtrar("", f).size());
+        f.agotado = false;
+        assertEquals("BAT-001", filtrar("", f).get(0).codigo);
+        f.limpiar();
+        f.disponible = true;
+        assertEquals("PAN-001", filtrar("", f).get(0).codigo);
+    }
+
+    @Test
+    public void contadoresDeStockBajoYCategorias() throws Exception {
+        repuesto("PAN-001", "Pantalla OLED", "Pantallas", 85, 8);
+        repuesto("BAT-001", "Bateria iPhone", "Baterias", 30, 3);
+        repuesto("CAR-001", "Cargador USB-C", "Cargadores", 12, 0);
+        assertEquals(Integer.valueOf(2), valor(db.repuestoDao().observarStockBajo()));
+        assertEquals(java.util.Arrays.asList("Baterias", "Cargadores", "Pantallas"), valor(db.repuestoDao().observarCategorias()));
+    }
 }

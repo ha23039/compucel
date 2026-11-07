@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
+import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 import sv.edu.ues.dam235.compucel.datos.remoto.RemotoDatos;
 
@@ -14,6 +15,7 @@ public class RemotoFalso implements RemotoDatos {
 
     public final Map<String, Map<String, Object>> usuarios = new ConcurrentHashMap<>();
     public final Map<String, Map<String, Object>> clientes = new ConcurrentHashMap<>();
+    public final Map<String, Map<String, Object>> repuestos = new ConcurrentHashMap<>();
     public volatile boolean fallar;
     public volatile boolean noResponder;
     public volatile int escriturasCliente;
@@ -68,6 +70,33 @@ public class RemotoFalso implements RemotoDatos {
             List<ClienteEntity> lista = new ArrayList<>();
             for (Map.Entry<String, Map<String, Object>> e : clientes.entrySet()) {
                 lista.add(ClienteEntity.fromMap(e.getKey(), e.getValue()));
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void guardarRepuesto(RepuestoEntity repuesto, Resultado<Void> resultado) {
+        if (responder(resultado)) {
+            repuestos.put(repuesto.id, repuesto.toMap());
+            resultado.exito(null);
+        }
+    }
+
+    @Override
+    public void eliminarRepuesto(String id, Resultado<Void> resultado) {
+        if (responder(resultado)) {
+            repuestos.remove(id);
+            resultado.exito(null);
+        }
+    }
+
+    @Override
+    public void listarRepuestos(Resultado<List<RepuestoEntity>> resultado) {
+        if (responder(resultado)) {
+            List<RepuestoEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : repuestos.entrySet()) {
+                lista.add(RepuestoEntity.fromMap(e.getKey(), e.getValue()));
             }
             resultado.exito(lista);
         }

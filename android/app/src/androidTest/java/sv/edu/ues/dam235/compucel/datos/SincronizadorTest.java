@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import sv.edu.ues.dam235.compucel.datos.local.AppDatabase;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
+import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 import sv.edu.ues.dam235.compucel.util.ClaveSegura;
 
@@ -37,7 +38,7 @@ public class SincronizadorTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase.class).allowMainThreadQueries().build();
         remoto = new RemotoFalso();
-        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), remoto, red::get, Runnable::run);
+        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), remoto, red::get, Runnable::run);
     }
 
     @After
@@ -69,6 +70,18 @@ public class SincronizadorTest {
         assertTrue(db.clienteDao().pendientes().isEmpty());
         assertTrue(db.usuarioDao().pendientes().isEmpty());
         assertEquals("Erick Hernandez", remoto.usuarios.get("erick@ues.edu.sv").get("nombre"));
+    }
+
+    @Test
+    public void sincronizarEnviaTambienLosRepuestosPendientes() throws Exception {
+        RepuestoEntity r = RepuestoEntity.nuevo("erick@ues.edu.sv");
+        r.codigo = "PAN-001";
+        r.nombre = "Pantalla OLED";
+        db.repuestoDao().guardar(r);
+        Esperar.Respuesta<ResumenSync> res = Esperar.respuesta(sincronizador::sincronizarTodo);
+        assertEquals(1, res.valor.enviados);
+        assertTrue(db.repuestoDao().pendientes().isEmpty());
+        assertEquals("PAN-001", remoto.repuestos.get(r.id).get("codigo"));
     }
 
     @Test
