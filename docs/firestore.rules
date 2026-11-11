@@ -33,6 +33,23 @@ service cloud.firestore {
         && request.resource.data.actualizadoEn is int;
     }
 
+    // Repuestos del inventario: el id es el UUID que genera el telefono
+    match /repuestos/{id} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['codigo', 'nombre', 'descripcion', 'categoria', 'precio', 'stock', 'ubicacion', 'creadoPor', 'actualizadoEn'])
+        && request.resource.data.codigo is string
+        && request.resource.data.codigo.size() > 0
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.categoria is string
+        && request.resource.data.categoria.size() > 0
+        && request.resource.data.precio is number
+        && request.resource.data.precio >= 0
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && request.resource.data.actualizadoEn is int;
+    }
+
     // Cualquier otra coleccion queda cerrada
     match /{documento=**} {
       allow read, write: if false;
