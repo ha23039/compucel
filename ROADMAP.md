@@ -18,6 +18,15 @@ Así planeamos construir CompuCel. Vamos marcando cada punto cuando queda termin
 - [x] Funcionamiento sin conexión con sincronización de cambios pendientes
 - [x] Mapa con la ubicación del taller
 
+## Fase 1b: módulos del proyecto final (app con Room y Firestore)
+
+- [x] Inventario de repuestos: lista con búsqueda y filtros, detalle, formulario, eliminación y aviso de stock bajo
+- [x] Técnicos: lista con filtro por estado, detalle con disponibilidad, formulario con DUI y especialidades, inactivar y activar
+- [ ] Movimientos de inventario (entradas y salidas)
+- [ ] Órdenes de reparación (asignación de técnico, repuestos usados y estados)
+- [ ] Reportes con exportación
+- [ ] Roles de administrador y técnico, con el acceso de cada técnico a la app
+
 ## Fase 2: API REST de CompuCel
 
 - [x] Base del proyecto Spring Boot con entidades de usuarios y clientes

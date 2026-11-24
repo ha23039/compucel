@@ -274,6 +274,8 @@
     <string name="editar_tecnico">Editar técnico</string>
     <string name="buscar_tecnicos">Buscar por nombre, DUI o teléfono</string>
     <string name="filtro_todos">Todos</string>
+    <string name="filtro_disponibles">Disponibles</string>
+    <string name="filtro_ocupados">Ocupados</string>
     <string name="estado_disponible">Disponible</string>
     <string name="estado_ocupado">Ocupado</string>
     <string name="sin_tecnicos">Todavía no hay técnicos</string>

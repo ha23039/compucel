@@ -97,14 +97,14 @@
                 style="@style/Widget.CompuCel.Chip.Filtro"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/estado_disponible" />
+                android:text="@string/filtro_disponibles" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOcupados"
                 style="@style/Widget.CompuCel.Chip.Filtro"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/estado_ocupado" />
+                android:text="@string/filtro_ocupados" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipInactivos"
@@ -175,15 +175,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAgregar"
-        style="@style/Widget.CompuCel.Fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/space_4"
-        android:contentDescription="@string/agregar_tecnico"
-        app:srcCompat="@drawable/ic_add" />
+    
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAgregar"
