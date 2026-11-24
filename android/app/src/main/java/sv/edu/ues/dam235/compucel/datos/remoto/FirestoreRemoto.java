@@ -18,14 +18,16 @@ import java.util.List;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
-/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes" y "repuestos"). */
+/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes", "repuestos" y "tecnicos"). */
 public class FirestoreRemoto implements RemotoDatos {
 
     private static final String USUARIOS = "usuarios";
     private static final String CLIENTES = "clientes";
     private static final String REPUESTOS = "repuestos";
+    private static final String TECNICOS = "tecnicos";
 
     private final FirebaseFirestore db;
 
@@ -118,6 +120,32 @@ public class FirestoreRemoto implements RemotoDatos {
                             List<RepuestoEntity> lista = new ArrayList<>();
                             for (QueryDocumentSnapshot documento : task.getResult()) {
                                 lista.add(RepuestoEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void guardarTecnico(TecnicoEntity tecnico, Resultado<Void> resultado) {
+        db.collection(TECNICOS).document(tecnico.id).set(tecnico.toMap())
+                .addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void listarTecnicos(Resultado<List<TecnicoEntity>> resultado) {
+        // Solo del servidor, por la misma razon que los clientes
+        db.collection(TECNICOS).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<TecnicoEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(TecnicoEntity.fromMap(documento.getId(), documento.getData()));
                             }
                             resultado.exito(lista);
                         } else {

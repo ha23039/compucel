@@ -17,6 +17,7 @@ import sv.edu.ues.dam235.compucel.datos.local.AppDatabase;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 import sv.edu.ues.dam235.compucel.util.ClaveSegura;
 
@@ -38,7 +39,7 @@ public class SincronizadorTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase.class).allowMainThreadQueries().build();
         remoto = new RemotoFalso();
-        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), remoto, red::get, Runnable::run);
+        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), remoto, red::get, Runnable::run);
     }
 
     @After
@@ -82,6 +83,18 @@ public class SincronizadorTest {
         assertEquals(1, res.valor.enviados);
         assertTrue(db.repuestoDao().pendientes().isEmpty());
         assertEquals("PAN-001", remoto.repuestos.get(r.id).get("codigo"));
+    }
+
+    @Test
+    public void sincronizarEnviaTambienLosTecnicosPendientes() throws Exception {
+        TecnicoEntity t = TecnicoEntity.nuevo("erick@ues.edu.sv");
+        t.nombre = "Carlos Mejia";
+        t.dui = "01234567-8";
+        db.tecnicoDao().guardar(t);
+        Esperar.Respuesta<ResumenSync> res = Esperar.respuesta(sincronizador::sincronizarTodo);
+        assertEquals(1, res.valor.enviados);
+        assertTrue(db.tecnicoDao().pendientes().isEmpty());
+        assertEquals("01234567-8", remoto.tecnicos.get(t.id).get("dui"));
     }
 
     @Test

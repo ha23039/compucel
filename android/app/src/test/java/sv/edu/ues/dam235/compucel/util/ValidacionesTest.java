@@ -55,4 +55,14 @@ public class ValidacionesTest {
         assertFalse(Validaciones.telefonoValido("7654-321"));
         assertFalse(Validaciones.telefonoValido(null));
     }
+
+    @Test
+    public void duis() {
+        assertTrue(Validaciones.duiValido("01234567-8"));
+        assertFalse(Validaciones.duiValido("012345678"));
+        assertFalse(Validaciones.duiValido("0123456-78"));
+        assertFalse(Validaciones.duiValido("01234567-88"));
+        assertFalse(Validaciones.duiValido("0123456a-8"));
+        assertFalse(Validaciones.duiValido(null));
+    }
 }

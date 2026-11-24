@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acciones de TEC-02: estado de sincronizacion y editar; inactivar o activar en el desborde -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_estado"
+        android:icon="@drawable/ic_cloud_done"
+        android:title="@string/estado_sync_descripcion"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_editar"
+        android:icon="@drawable/ic_edit"
+        android:title="@string/editar"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_activo"
+        android:title="@string/inactivar"
+        app:showAsAction="never" />
+</menu>

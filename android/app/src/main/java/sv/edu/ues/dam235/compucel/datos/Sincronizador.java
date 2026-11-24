@@ -8,6 +8,8 @@ import sv.edu.ues.dam235.compucel.datos.local.ClienteDao;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoDao;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoDao;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioDao;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 import sv.edu.ues.dam235.compucel.datos.remoto.RemotoDatos;
@@ -19,23 +21,27 @@ public class Sincronizador {
     private final UsuarioDao usuarioDao;
     private final ClienteDao clienteDao;
     private final RepuestoDao repuestoDao;
+    private final TecnicoDao tecnicoDao;
     private final UsuarioRepositorio usuarios;
     private final ClienteRepositorio clientes;
     private final RepuestoRepositorio repuestos;
+    private final TecnicoRepositorio tecnicos;
     private final Red.ConexionDisponible conexion;
     private final Executor executor;
 
-    public Sincronizador(UsuarioDao usuarioDao, ClienteDao clienteDao, RepuestoDao repuestoDao, RemotoDatos remoto,
-                         Red.ConexionDisponible conexion, Executor executor) {
+    public Sincronizador(UsuarioDao usuarioDao, ClienteDao clienteDao, RepuestoDao repuestoDao, TecnicoDao tecnicoDao,
+                         RemotoDatos remoto, Red.ConexionDisponible conexion, Executor executor) {
         this.usuarioDao = usuarioDao;
         this.clienteDao = clienteDao;
         this.repuestoDao = repuestoDao;
+        this.tecnicoDao = tecnicoDao;
         this.conexion = conexion;
         this.executor = executor;
         // Se usan solo para enviar; el trabajo ya corre en el executor de este objeto
         this.usuarios = new UsuarioRepositorio(usuarioDao, remoto, conexion, Runnable::run);
         this.clientes = new ClienteRepositorio(clienteDao, remoto, conexion, Runnable::run);
         this.repuestos = new RepuestoRepositorio(repuestoDao, remoto, conexion, Runnable::run);
+        this.tecnicos = new TecnicoRepositorio(tecnicoDao, remoto, conexion, Runnable::run);
     }
 
     public void sincronizarTodo(Resultado<ResumenSync> resultado) {
@@ -48,7 +54,9 @@ public class Sincronizador {
             List<UsuarioEntity> usuariosPendientes = usuarioDao.pendientes();
             List<ClienteEntity> clientesPendientes = clienteDao.pendientes();
             List<RepuestoEntity> repuestosPendientes = repuestoDao.pendientes();
-            int total = usuariosPendientes.size() + clientesPendientes.size() + repuestosPendientes.size();
+            List<TecnicoEntity> tecnicosPendientes = tecnicoDao.pendientes();
+            int total = usuariosPendientes.size() + clientesPendientes.size() + repuestosPendientes.size()
+                    + tecnicosPendientes.size();
             try {
                 for (UsuarioEntity usuario : usuariosPendientes) {
                     if (usuarios.enviar(usuario)) {
@@ -69,6 +77,13 @@ public class Sincronizador {
                         resumen.enviados++;
                     } else {
                         fallo(resumen, "Repuesto " + repuesto.codigo);
+                    }
+                }
+                for (TecnicoEntity tecnico : tecnicosPendientes) {
+                    if (tecnicos.enviar(tecnico)) {
+                        resumen.enviados++;
+                    } else {
+                        fallo(resumen, "Tecnico " + tecnico.nombre);
                     }
                 }
             } catch (TimeoutException e) {

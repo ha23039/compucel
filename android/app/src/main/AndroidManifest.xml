@@ -73,6 +73,16 @@
         <activity
             android:name=".ui.inventario.RepuestoDetalleActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.tecnicos.TecnicosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.tecnicos.TecnicoFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.tecnicos.TecnicoDetalleActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

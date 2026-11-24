@@ -27,6 +27,8 @@ public class SincronizacionActivity extends AppCompatActivity {
 
     private int pendientesUsuario;
     private int pendientesClientes;
+    private int pendientesRepuestos;
+    private int pendientesTecnicos;
     private MaterialButton btSincronizar;
 
     @Override
@@ -51,6 +53,14 @@ public class SincronizacionActivity extends AppCompatActivity {
             pendientesClientes = n == null ? 0 : n;
             mostrar();
         });
+        Proveedor.repuestos(this).pendientes().observe(this, n -> {
+            pendientesRepuestos = n == null ? 0 : n;
+            mostrar();
+        });
+        Proveedor.tecnicos(this).pendientes().observe(this, n -> {
+            pendientesTecnicos = n == null ? 0 : n;
+            mostrar();
+        });
         btSincronizar.setOnClickListener(v -> sincronizar());
         mostrarErrores(SincronizarAccion.ultimoResumen());
     }
@@ -66,7 +76,7 @@ public class SincronizacionActivity extends AppCompatActivity {
     }
 
     private void mostrar() {
-        int total = pendientesUsuario + pendientesClientes;
+        int total = pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos;
         View banner = findViewById(R.id.banner);
         ImageView ivBanner = findViewById(R.id.ivBanner);
         TextView tvBanner = findViewById(R.id.tvBanner);
@@ -83,6 +93,8 @@ public class SincronizacionActivity extends AppCompatActivity {
         }
         dato(findViewById(R.id.filaPerfil), R.string.modulo_perfil, pendientesUsuario);
         dato(findViewById(R.id.filaClientes), R.string.modulo_clientes, pendientesClientes);
+        dato(findViewById(R.id.filaRepuestos), R.string.modulo_repuestos, pendientesRepuestos);
+        dato(findViewById(R.id.filaTecnicos), R.string.modulo_tecnicos, pendientesTecnicos);
     }
 
     private void mostrarErrores(ResumenSync resumen) {

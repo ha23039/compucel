@@ -29,4 +29,14 @@ public class TextoTest {
         assertEquals("7654-3210", Texto.formatoTelefono("7654 32101"));
         assertEquals("", Texto.formatoTelefono(null));
     }
+
+    @Test
+    public void duiSeFormateaMientrasSeEscribe() {
+        assertEquals("0123", Texto.formatoDui("0123"));
+        assertEquals("01234567", Texto.formatoDui("01234567"));
+        assertEquals("01234567-8", Texto.formatoDui("012345678"));
+        assertEquals("01234567-8", Texto.formatoDui("01234567-8"));
+        assertEquals("01234567-8", Texto.formatoDui("01234567-89"));
+        assertEquals("", Texto.formatoDui(null));
+    }
 }

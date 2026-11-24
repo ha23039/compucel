@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 import sv.edu.ues.dam235.compucel.datos.remoto.RemotoDatos;
 
@@ -16,6 +17,7 @@ public class RemotoFalso implements RemotoDatos {
     public final Map<String, Map<String, Object>> usuarios = new ConcurrentHashMap<>();
     public final Map<String, Map<String, Object>> clientes = new ConcurrentHashMap<>();
     public final Map<String, Map<String, Object>> repuestos = new ConcurrentHashMap<>();
+    public final Map<String, Map<String, Object>> tecnicos = new ConcurrentHashMap<>();
     public volatile boolean fallar;
     public volatile boolean noResponder;
     public volatile int escriturasCliente;
@@ -97,6 +99,25 @@ public class RemotoFalso implements RemotoDatos {
             List<RepuestoEntity> lista = new ArrayList<>();
             for (Map.Entry<String, Map<String, Object>> e : repuestos.entrySet()) {
                 lista.add(RepuestoEntity.fromMap(e.getKey(), e.getValue()));
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void guardarTecnico(TecnicoEntity tecnico, Resultado<Void> resultado) {
+        if (responder(resultado)) {
+            tecnicos.put(tecnico.id, tecnico.toMap());
+            resultado.exito(null);
+        }
+    }
+
+    @Override
+    public void listarTecnicos(Resultado<List<TecnicoEntity>> resultado) {
+        if (responder(resultado)) {
+            List<TecnicoEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : tecnicos.entrySet()) {
+                lista.add(TecnicoEntity.fromMap(e.getKey(), e.getValue()));
             }
             resultado.exito(lista);
         }

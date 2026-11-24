@@ -50,6 +50,22 @@ service cloud.firestore {
         && request.resource.data.actualizadoEn is int;
     }
 
+    // Tecnicos: el id es el UUID que genera el telefono. No se borran, se inactivan
+    match /tecnicos/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['nombre', 'dui', 'telefono', 'correo', 'especialidades', 'estado', 'ingresoEn', 'creadoPor', 'actualizadoEn'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.dui is string
+        && request.resource.data.dui.matches('^[0-9]{8}-[0-9]$')
+        && request.resource.data.telefono is string
+        && request.resource.data.telefono.matches('^[0-9]{4}-[0-9]{4}$')
+        && request.resource.data.estado in ['DISPONIBLE', 'OCUPADO', 'INACTIVO']
+        && request.resource.data.ingresoEn is int
+        && request.resource.data.actualizadoEn is int;
+      allow delete: if false;
+    }
+
     // Cualquier otra coleccion queda cerrada
     match /{documento=**} {
       allow read, write: if false;

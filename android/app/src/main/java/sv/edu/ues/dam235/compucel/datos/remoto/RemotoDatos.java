@@ -5,6 +5,7 @@ import java.util.List;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
 /**
@@ -29,4 +30,9 @@ public interface RemotoDatos {
     void eliminarRepuesto(String id, Resultado<Void> resultado);
 
     void listarRepuestos(Resultado<List<RepuestoEntity>> resultado);
+
+    /** Los tecnicos no se borran: se inactivan para conservar el historial. */
+    void guardarTecnico(TecnicoEntity tecnico, Resultado<Void> resultado);
+
+    void listarTecnicos(Resultado<List<TecnicoEntity>> resultado);
 }

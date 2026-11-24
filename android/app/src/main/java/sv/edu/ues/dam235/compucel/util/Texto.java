@@ -30,4 +30,16 @@ public final class Texto {
         }
         return digitos.length() > 4 ? digitos.substring(0, 4) + "-" + digitos.substring(4) : digitos;
     }
+
+    /** Deja solo 9 digitos y agrega el guion despues del octavo (00000000-0). */
+    public static String formatoDui(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String digitos = texto.replaceAll("\\D", "");
+        if (digitos.length() > 9) {
+            digitos = digitos.substring(0, 9);
+        }
+        return digitos.length() > 8 ? digitos.substring(0, 8) + "-" + digitos.substring(8) : digitos;
+    }
 }

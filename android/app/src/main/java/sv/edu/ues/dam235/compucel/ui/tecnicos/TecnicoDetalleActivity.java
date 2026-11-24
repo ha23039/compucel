@@ -1,0 +1,173 @@
+package sv.edu.ues.dam235.compucel.ui.tecnicos;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import sv.edu.ues.dam235.compucel.R;
+import sv.edu.ues.dam235.compucel.datos.Proveedor;
+import sv.edu.ues.dam235.compucel.datos.Resultado;
+import sv.edu.ues.dam235.compucel.datos.TecnicoRepositorio;
+import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
+import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
+import sv.edu.ues.dam235.compucel.util.Texto;
+
+/** TEC-02 Detalle del tecnico con disponibilidad, editar e inactivar (TEC-04). */
+public class TecnicoDetalleActivity extends AppCompatActivity {
+
+    public static final String EXTRA_ID = "tecnico_id";
+
+    private TecnicoRepositorio tecnicos;
+    private TecnicoEntity tecnico;
+    private Menu menu;
+    private MaterialButtonToggleGroup grupoDisponibilidad;
+    // Evita que poner el control segmentado desde el codigo vuelva a disparar el cambio
+    private boolean actualizandoControl;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_tecnico_detalle);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        tecnicos = Proveedor.tecnicos(this);
+        grupoDisponibilidad = findViewById(R.id.grupoDisponibilidad);
+        grupoDisponibilidad.addOnButtonCheckedListener((grupo, boton, marcado) -> {
+            if (!marcado || actualizandoControl || tecnico == null || !tecnico.activo()) {
+                return;
+            }
+            TecnicoEntity.Estado nuevo = boton == R.id.btOcupado ? TecnicoEntity.Estado.OCUPADO : TecnicoEntity.Estado.DISPONIBLE;
+            if (nuevo != tecnico.estadoActual()) {
+                tecnicos.cambiarEstado(tecnico.id, nuevo, avisar(R.string.estado_actualizado, R.string.guardado_local));
+            }
+        });
+
+        String id = getIntent().getStringExtra(EXTRA_ID);
+        tecnicos.observar(id).observe(this, actual -> {
+            if (actual == null) {
+                finish();
+                return;
+            }
+            tecnico = actual;
+            mostrar(actual);
+        });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_tecnico, menu);
+        this.menu = menu;
+        if (tecnico != null) {
+            actualizarMenu(tecnico);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (tecnico == null) {
+            return false;
+        } else if (item.getItemId() == R.id.menu_editar) {
+            Intent intent = new Intent(this, TecnicoFormActivity.class);
+            intent.putExtra(TecnicoFormActivity.EXTRA_ID, tecnico.id);
+            startActivity(intent);
+            return true;
+        } else if (item.getItemId() == R.id.menu_activo) {
+            confirmarCambioDeActivo();
+            return true;
+        } else if (item.getItemId() == R.id.menu_estado) {
+            Toast.makeText(this, EstadoSync.PENDIENTE.equals(tecnico.estadoSync)
+                    ? R.string.tecnico_pendiente : R.string.sincronizacion_al_dia, Toast.LENGTH_SHORT).show();
+            return true;
+        } else {
+            return super.onOptionsItemSelected(item);
+        }
+    }
+
+    private void mostrar(TecnicoEntity t) {
+        ((TextView) findViewById(R.id.tvAvatar)).setText(Texto.iniciales(t.nombre));
+        ((TextView) findViewById(R.id.tvNombre)).setText(t.nombre);
+        InsigniaTecnico.aplicar(findViewById(R.id.tvEstado), t);
+        findViewById(R.id.badgePendiente).setVisibility(EstadoSync.PENDIENTE.equals(t.estadoSync) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.bannerInactivo).setVisibility(t.activo() ? View.GONE : View.VISIBLE);
+        actualizandoControl = true;
+        grupoDisponibilidad.check(t.estadoActual() == TecnicoEntity.Estado.OCUPADO ? R.id.btOcupado : R.id.btDisponible);
+        actualizandoControl = false;
+        findViewById(R.id.btDisponible).setEnabled(t.activo());
+        findViewById(R.id.btOcupado).setEnabled(t.activo());
+        dato(findViewById(R.id.filaTelefono), R.string.telefono, t.telefono);
+        dato(findViewById(R.id.filaCorreo), R.string.correo, t.correo);
+        dato(findViewById(R.id.filaDui), R.string.etiqueta_dui, t.dui);
+        dato(findViewById(R.id.filaEspecialidades), R.string.etiqueta_especialidades, String.join(", ", t.listaEspecialidades()));
+        dato(findViewById(R.id.filaAntiguedad), R.string.etiqueta_antiguedad, InsigniaTecnico.antiguedad(this, t));
+        if (menu != null) {
+            actualizarMenu(t);
+        }
+    }
+
+    private void actualizarMenu(TecnicoEntity t) {
+        menu.findItem(R.id.menu_estado).setIcon(EstadoSync.PENDIENTE.equals(t.estadoSync)
+                ? R.drawable.ic_cloud_upload : R.drawable.ic_cloud_done);
+        menu.findItem(R.id.menu_activo).setTitle(t.activo() ? R.string.inactivar : R.string.activar);
+    }
+
+    private void dato(View fila, @StringRes int etiqueta, String valor) {
+        ((TextView) fila.findViewById(R.id.tvEtiqueta)).setText(etiqueta);
+        ((TextView) fila.findViewById(R.id.tvValor)).setText(
+                valor == null || valor.isEmpty() ? getString(R.string.sin_dato) : valor);
+    }
+
+    // TEC-04: inactivar conserva el historial; activar devuelve al tecnico como disponible
+    private void confirmarCambioDeActivo() {
+        boolean activo = tecnico.activo();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(activo ? R.string.inactivar_tecnico_titulo : R.string.activar_tecnico_titulo)
+                .setMessage(getString(activo ? R.string.inactivar_tecnico_mensaje : R.string.activar_tecnico_mensaje, tecnico.nombre))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(activo ? R.string.inactivar : R.string.activar, (dialogo, boton) ->
+                        tecnicos.cambiarEstado(tecnico.id,
+                                activo ? TecnicoEntity.Estado.INACTIVO : TecnicoEntity.Estado.DISPONIBLE,
+                                avisar(activo ? R.string.tecnico_inactivado : R.string.tecnico_activado, R.string.guardado_local)))
+                .show();
+    }
+
+    private Resultado<Boolean> avisar(@StringRes int enNube, @StringRes int enLocal) {
+        return new Resultado<Boolean>() {
+            @Override
+            public void exito(Boolean sincronizado) {
+                runOnUiThread(() -> Toast.makeText(TecnicoDetalleActivity.this,
+                        sincronizado ? enNube : enLocal, Toast.LENGTH_LONG).show());
+            }
+
+            @Override
+            public void error(Exception e) {
+                runOnUiThread(() -> Toast.makeText(TecnicoDetalleActivity.this,
+                        R.string.error_general, Toast.LENGTH_LONG).show());
+            }
+        };
+    }
+}

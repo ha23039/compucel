@@ -266,4 +266,56 @@
     <string name="eliminar_repuesto_mensaje">Se borrará «%s» del dispositivo y de la nube. Esta acción no se puede deshacer.</string>
     <string name="modulo_repuestos">Inventario</string>
     <string name="mas_inventario_detalle">Repuestos y existencias del taller</string>
+
+    <!-- Tecnicos -->
+    <string name="tecnicos">Técnicos</string>
+    <string name="tecnico">Técnico</string>
+    <string name="agregar_tecnico">Agregar técnico</string>
+    <string name="editar_tecnico">Editar técnico</string>
+    <string name="buscar_tecnicos">Buscar por nombre, DUI o teléfono</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="estado_disponible">Disponible</string>
+    <string name="estado_ocupado">Ocupado</string>
+    <string name="sin_tecnicos">Todavía no hay técnicos</string>
+    <string name="sin_tecnicos_detalle">Agrega el primero con el botón +.</string>
+    <string name="sin_resultados_tecnicos_detalle">Revisa el nombre, el DUI o el teléfono e inténtalo de nuevo.</string>
+    <string name="sin_tecnicos_estado">No hay técnicos con ese estado</string>
+    <string name="sin_tecnicos_estado_detalle">Prueba con otro filtro.</string>
+    <string name="campo_nombre_tecnico">Nombre completo *</string>
+    <string name="campo_dui">DUI *</string>
+    <string name="campo_especialidades">Especialidades *</string>
+    <string name="placeholder_correo_tecnico">tecnico@correo.com</string>
+    <string name="ayuda_dui_fijo">El DUI no se puede cambiar después de crear al técnico</string>
+    <string name="error_dui">Ingresa el DUI con el formato 00000000-0</string>
+    <string name="error_dui_existe">Ya existe un técnico con ese DUI</string>
+    <string name="error_especialidades">Elige al menos una especialidad</string>
+    <string name="tecnico_guardado">Técnico guardado</string>
+    <string name="tecnico_pendiente">Pendiente de enviar a la nube</string>
+    <string name="tecnico_inactivado">Técnico inactivado</string>
+    <string name="tecnico_activado">Técnico activado</string>
+    <string name="estado_actualizado">Estado actualizado</string>
+    <string name="banner_tecnico_inactivo">Este técnico está inactivo y no aparece al asignar órdenes. Su historial se conserva.</string>
+    <string name="seccion_datos_tecnico">Datos del técnico</string>
+    <string name="seccion_historial">Historial de reparaciones</string>
+    <string name="sin_historial">Todavía no hay reparaciones</string>
+    <string name="sin_historial_detalle">Aquí aparecerán las órdenes que atienda este técnico.</string>
+    <string name="etiqueta_dui">DUI</string>
+    <string name="etiqueta_especialidades">Especialidades</string>
+    <string name="etiqueta_antiguedad">Antigüedad</string>
+    <string name="inactivar_tecnico_titulo">¿Inactivar técnico?</string>
+    <string name="inactivar_tecnico_mensaje">El historial de reparaciones de %s se conserva. Dejará de aparecer al asignar nuevas órdenes.</string>
+    <string name="activar_tecnico_titulo">¿Activar técnico?</string>
+    <string name="activar_tecnico_mensaje">%s volverá a aparecer como disponible para nuevas órdenes.</string>
+    <string name="especialidades_mas">+%d</string>
+    <string name="antiguedad_nueva">Menos de 1 mes</string>
+    <plurals name="antiguedad_meses">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+    <plurals name="antiguedad_anios">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+    <string name="modulo_tecnicos">Técnicos</string>
+    <string name="mas_tecnicos_detalle">Equipo del taller y su disponibilidad</string>
 </resources>

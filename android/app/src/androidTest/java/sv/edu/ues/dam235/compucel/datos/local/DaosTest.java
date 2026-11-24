@@ -237,4 +237,32 @@ public class DaosTest {
         assertEquals(Integer.valueOf(2), valor(db.repuestoDao().observarStockBajo()));
         assertEquals(java.util.Arrays.asList("Baterias", "Cargadores", "Pantallas"), valor(db.repuestoDao().observarCategorias()));
     }
+
+    private TecnicoEntity tecnico(String nombre, String dui, String telefono, TecnicoEntity.Estado estado) {
+        TecnicoEntity t = TecnicoEntity.nuevo("erick@ues.edu.sv");
+        t.nombre = nombre;
+        t.dui = dui;
+        t.telefono = telefono;
+        t.estado = estado.name();
+        db.tecnicoDao().guardar(t);
+        return t;
+    }
+
+    @Test
+    public void listaDeTecnicosFiltraPorEstadoBuscaYDejaLosInactivosAlFinal() throws Exception {
+        tecnico("Carlos Mejia", "01234567-8", "7123-4567", TecnicoEntity.Estado.OCUPADO);
+        tecnico("Ana Lopez", "98765432-1", "7000-1111", TecnicoEntity.Estado.DISPONIBLE);
+        tecnico("Bruno Diaz", "11111111-1", "7222-3333", TecnicoEntity.Estado.INACTIVO);
+        sv.edu.ues.dam235.compucel.datos.TecnicoRepositorio repo =
+                new sv.edu.ues.dam235.compucel.datos.TecnicoRepositorio(db.tecnicoDao(), null, () -> false, Runnable::run);
+        List<TecnicoEntity> todos = valor(repo.lista("", null));
+        assertEquals(3, todos.size());
+        assertEquals("Bruno Diaz", todos.get(2).nombre);
+        assertEquals(1, valor(repo.lista("", TecnicoEntity.Estado.DISPONIBLE)).size());
+        assertEquals(1, valor(repo.lista("98765432", null)).size());
+        assertEquals(1, valor(repo.lista("7123", null)).size());
+        assertEquals(1, valor(repo.lista("carl", TecnicoEntity.Estado.OCUPADO)).size());
+        assertEquals(Integer.valueOf(1), valor(db.tecnicoDao().observarDisponibles()));
+        assertEquals(Integer.valueOf(3), valor(db.tecnicoDao().observarTotal()));
+    }
 }

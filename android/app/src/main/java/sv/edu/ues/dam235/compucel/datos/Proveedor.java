@@ -42,10 +42,16 @@ public final class Proveedor {
         return new RepuestoRepositorio(AppDatabase.obtener(app).repuestoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static TecnicoRepositorio tecnicos(Context context) {
+        Context app = context.getApplicationContext();
+        return new TecnicoRepositorio(AppDatabase.obtener(app).tecnicoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
+    }
+
     public static Sincronizador sincronizador(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);
-        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
+        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), remoto(),
+                () -> Red.hayInternet(app), EXECUTOR);
     }
 
     public static Sesion sesion(Context context) {

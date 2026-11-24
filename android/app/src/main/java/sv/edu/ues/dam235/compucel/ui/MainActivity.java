@@ -29,6 +29,7 @@ import sv.edu.ues.dam235.compucel.R;
 import sv.edu.ues.dam235.compucel.datos.Proveedor;
 import sv.edu.ues.dam235.compucel.ui.clientes.ClientesFragment;
 import sv.edu.ues.dam235.compucel.ui.inventario.RepuestosFragment;
+import sv.edu.ues.dam235.compucel.ui.tecnicos.TecnicosActivity;
 import sv.edu.ues.dam235.compucel.util.Red;
 
 /** Home de la app: Toolbar con menu (Perfil, Ubicacion, Cerrar sesion) y barra de navegacion inferior. */
@@ -46,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
     private int pendientesUsuario;
     private int pendientesClientes;
     private int pendientesRepuestos;
+    private int pendientesTecnicos;
     private ConnectivityManager.NetworkCallback callbackRed;
 
     @Override
@@ -71,18 +73,22 @@ public class MainActivity extends AppCompatActivity {
             mostrar(R.id.nav_inicio);
         }
 
-        // Total de cambios pendientes (perfil + clientes + repuestos) para la barra y la pantalla de inicio
+        // Total de cambios pendientes (perfil + clientes + repuestos + tecnicos) para la barra y la pantalla de inicio
         Proveedor.usuarios(this).pendientes().observe(this, n -> {
             pendientesUsuario = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
         });
         Proveedor.clientes(this).pendientes().observe(this, n -> {
             pendientesClientes = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
         });
         Proveedor.repuestos(this).pendientes().observe(this, n -> {
             pendientesRepuestos = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
+        });
+        Proveedor.tecnicos(this).pendientes().observe(this, n -> {
+            pendientesTecnicos = n == null ? 0 : n;
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
         });
         pendientes.observe(this, n -> actualizarIconoSync());
         hayRed.observe(this, conectado -> actualizarIconoSync());
@@ -147,6 +153,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void mostrarClientes() {
         navegacion.setSelectedItemId(R.id.nav_clientes);
+    }
+
+    public void abrirTecnicos() {
+        startActivity(new Intent(this, TecnicosActivity.class));
     }
 
     public void abrirPerfil() {
