@@ -143,10 +143,33 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
 
     // TEC-04: inactivar conserva el historial; activar devuelve al tecnico como disponible
     private void confirmarCambioDeActivo() {
+        if (!tecnico.activo()) {
+            dialogoCambioDeActivo(0);
+            return;
+        }
+        // Si tiene ordenes en progreso se avisa antes de inactivarlo
+        Proveedor.ordenes(this).enProgresoDeTecnico(tecnico.id, new Resultado<Integer>() {
+            @Override
+            public void exito(Integer enProgreso) {
+                runOnUiThread(() -> dialogoCambioDeActivo(enProgreso == null ? 0 : enProgreso));
+            }
+
+            @Override
+            public void error(Exception e) {
+                runOnUiThread(() -> dialogoCambioDeActivo(0));
+            }
+        });
+    }
+
+    private void dialogoCambioDeActivo(int enProgreso) {
         boolean activo = tecnico.activo();
+        String mensaje = getString(activo ? R.string.inactivar_tecnico_mensaje : R.string.activar_tecnico_mensaje, tecnico.nombre);
+        if (enProgreso > 0) {
+            mensaje = getResources().getQuantityString(R.plurals.aviso_tecnico_con_ordenes, enProgreso, enProgreso) + "\n\n" + mensaje;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(activo ? R.string.inactivar_tecnico_titulo : R.string.activar_tecnico_titulo)
-                .setMessage(getString(activo ? R.string.inactivar_tecnico_mensaje : R.string.activar_tecnico_mensaje, tecnico.nombre))
+                .setMessage(mensaje)
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(activo ? R.string.inactivar : R.string.activar, (dialogo, boton) ->
                         tecnicos.cambiarEstado(tecnico.id,

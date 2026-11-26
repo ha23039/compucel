@@ -29,6 +29,7 @@ import sv.edu.ues.dam235.compucel.R;
 import sv.edu.ues.dam235.compucel.datos.Proveedor;
 import sv.edu.ues.dam235.compucel.ui.clientes.ClientesFragment;
 import sv.edu.ues.dam235.compucel.ui.inventario.RepuestosFragment;
+import sv.edu.ues.dam235.compucel.ui.ordenes.OrdenesFragment;
 import sv.edu.ues.dam235.compucel.ui.tecnicos.TecnicosActivity;
 import sv.edu.ues.dam235.compucel.util.Red;
 
@@ -49,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
     private int pendientesRepuestos;
     private int pendientesTecnicos;
     private int pendientesMovimientos;
+    private int pendientesOrdenes;
     private ConnectivityManager.NetworkCallback callbackRed;
 
     @Override
@@ -78,27 +80,32 @@ public class MainActivity extends AppCompatActivity {
         Proveedor.usuarios(this).pendientes().observe(this, n -> {
             pendientesUsuario = n == null ? 0 : n;
             pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
-                + pendientesMovimientos);
+                + pendientesMovimientos + pendientesOrdenes);
         });
         Proveedor.clientes(this).pendientes().observe(this, n -> {
             pendientesClientes = n == null ? 0 : n;
             pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
-                + pendientesMovimientos);
+                + pendientesMovimientos + pendientesOrdenes);
         });
         Proveedor.repuestos(this).pendientes().observe(this, n -> {
             pendientesRepuestos = n == null ? 0 : n;
             pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
-                + pendientesMovimientos);
+                + pendientesMovimientos + pendientesOrdenes);
         });
         Proveedor.tecnicos(this).pendientes().observe(this, n -> {
             pendientesTecnicos = n == null ? 0 : n;
             pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
-                + pendientesMovimientos);
+                + pendientesMovimientos + pendientesOrdenes);
         });
         Proveedor.movimientos(this).pendientes().observe(this, n -> {
             pendientesMovimientos = n == null ? 0 : n;
             pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
-                    + pendientesMovimientos);
+                    + pendientesMovimientos + pendientesOrdenes);
+        });
+        Proveedor.ordenes(this).pendientes().observe(this, n -> {
+            pendientesOrdenes = n == null ? 0 : n;
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                    + pendientesMovimientos + pendientesOrdenes);
         });
         pendientes.observe(this, n -> actualizarIconoSync());
         hayRed.observe(this, conectado -> actualizarIconoSync());
@@ -202,7 +209,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void mostrar(int destino) {
         Fragment fragment;
-        if (destino == R.id.nav_clientes) {
+        if (destino == R.id.nav_ordenes) {
+            fragment = new OrdenesFragment();
+            toolbar.setTitle(R.string.ordenes);
+        } else if (destino == R.id.nav_clientes) {
             fragment = new ClientesFragment();
             toolbar.setTitle(R.string.clientes);
         } else if (destino == R.id.nav_inventario) {

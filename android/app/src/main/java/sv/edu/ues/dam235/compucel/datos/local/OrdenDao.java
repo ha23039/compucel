@@ -76,6 +76,11 @@ public abstract class OrdenDao {
             + " WHERE o.estado IN ('PENDIENTE','EN_PROGRESO')")
     public abstract LiveData<Integer> observarComprometido();
 
+    /** Unidades de un repuesto reservadas por ordenes abiertas. */
+    @Query("SELECT COALESCE(SUM(l.cantidad), 0) FROM ordenes_repuestos l JOIN ordenes o ON o.id = l.ordenId"
+            + " WHERE l.repuestoId = :repuestoId AND o.estado IN ('PENDIENTE','EN_PROGRESO')")
+    public abstract LiveData<Integer> observarComprometidoDe(String repuestoId);
+
     /** Ordenes abiertas que usan un repuesto (aviso INV-04 antes de eliminarlo). */
     @Query("SELECT COUNT(DISTINCT o.id) FROM ordenes_repuestos l JOIN ordenes o ON o.id = l.ordenId"
             + " WHERE l.repuestoId = :repuestoId AND o.estado IN ('PENDIENTE','EN_PROGRESO')")

@@ -4,6 +4,16 @@ Aquí anotamos los cambios importantes de cada versión. El formato se basa en [
 
 ## [Sin publicar]
 
+### Agregado
+
+- Órdenes de reparación: lista con búsqueda por folio, cliente o dispositivo y filtros por estado o "Sin asignar"; detalle con cliente, dispositivo y falla, cotización, técnico y repuestos usados.
+- Asistente de tres pasos para crear la orden (cliente, dispositivo y falla, cotización con resumen) y edición en una sola pantalla. El folio es correlativo (OR-0001).
+- Cambio de estado con las transiciones permitidas (Pendiente, En progreso, Completada, Cancelada). Para empezar la orden hace falta un técnico.
+- Asignación de técnico: solo disponibles y con la especialidad de la categoría; los demás salen deshabilitados con su motivo.
+- Repuestos en la orden: descuentan stock en una sola operación y no dejan pasar más de lo disponible. Al cancelar, el inventario recupera las unidades y el diálogo avisa cuántas.
+- El detalle del repuesto muestra lo comprometido en órdenes abiertas; eliminar un repuesto o inactivar un técnico avisa si tienen órdenes abiertas.
+- Órdenes en la sincronización y en las reglas de Firestore (`ordenes`, `ordenesRepuestos`). Base de datos local en versión 5.
+
 ## [0.3.0] - 2026-10-24
 
 Primera versión de la app, entregada en el Parcial 2.

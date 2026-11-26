@@ -274,6 +274,20 @@ public class OrdenRepositorio {
         return dao.observarComprometido();
     }
 
+    public LiveData<Integer> comprometidoDe(String repuestoId) {
+        return dao.observarComprometidoDe(repuestoId);
+    }
+
+    /** INV-04: cuantas ordenes abiertas usan el repuesto, para avisar antes de eliminarlo. */
+    public void abiertasConRepuesto(String repuestoId, Resultado<Integer> resultado) {
+        trabajo(resultado, () -> resultado.exito(dao.contarAbiertasConRepuesto(repuestoId)));
+    }
+
+    /** TEC-04: cuantas ordenes en progreso tiene el tecnico, para avisar antes de inactivarlo. */
+    public void enProgresoDeTecnico(String tecnicoId, Resultado<Integer> resultado) {
+        trabajo(resultado, () -> resultado.exito(dao.contarEnProgresoDeTecnico(tecnicoId)));
+    }
+
     public LiveData<Integer> sinAsignar() {
         return dao.observarSinAsignar();
     }

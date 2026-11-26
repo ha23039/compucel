@@ -67,6 +67,24 @@ service cloud.firestore {
     }
 
     // Movimientos de stock: historial que solo se crea. Reenviar el mismo movimiento no lo cambia
+    // Ordenes: se crean y se editan, nunca se borran (se cancelan)
+    match /ordenes/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.folio is string
+        && request.resource.data.estado in ['PENDIENTE', 'EN_PROGRESO', 'COMPLETADA', 'CANCELADA']
+        && request.resource.data.cotizacion is number
+        && request.resource.data.cotizacion >= 0;
+      allow delete: if false;
+    }
+
+    // Repuestos usados en una orden: solo se crean
+    match /ordenesRepuestos/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.cantidad is int && request.resource.data.cantidad > 0;
+      allow update: if request.resource.data == resource.data;
+      allow delete: if false;
+    }
+
     match /movimientos/{id} {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['repuestoId', 'tipo', 'cantidad', 'folio', 'fecha', 'creadoPor', 'actualizadoEn'])

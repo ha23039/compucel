@@ -83,6 +83,13 @@
         <activity
             android:name=".ui.tecnicos.TecnicoDetalleActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.ordenes.OrdenDetalleActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ordenes.OrdenFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

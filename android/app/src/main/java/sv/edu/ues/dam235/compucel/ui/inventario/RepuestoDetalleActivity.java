@@ -108,8 +108,9 @@ public class RepuestoDetalleActivity extends AppCompatActivity {
         findViewById(R.id.badgePendiente).setVisibility(
                 EstadoSync.PENDIENTE.equals(r.estadoSync) ? View.VISIBLE : View.GONE);
         dato(findViewById(R.id.filaDisponible), R.string.etiqueta_disponible, String.valueOf(r.stock));
-        // Sin ordenes todavia no hay nada comprometido; lo calcula el modulo de ordenes
         dato(findViewById(R.id.filaComprometido), R.string.etiqueta_comprometido, "0");
+        Proveedor.ordenes(this).comprometidoDe(r.id).observe(this, n ->
+                dato(findViewById(R.id.filaComprometido), R.string.etiqueta_comprometido, String.valueOf(n == null ? 0 : n)));
         dato(findViewById(R.id.filaUbicacion), R.string.etiqueta_ubicacion, r.ubicacion);
         dato(findViewById(R.id.filaCategoria), R.string.etiqueta_categoria, r.categoria);
         dato(findViewById(R.id.filaPrecio), R.string.etiqueta_precio, InsigniaStock.precio(r.precio));
@@ -158,9 +159,28 @@ public class RepuestoDetalleActivity extends AppCompatActivity {
     }
 
     private void confirmarEliminar() {
+        // INV-04: si hay ordenes abiertas con este repuesto se avisa antes de borrarlo
+        Proveedor.ordenes(this).abiertasConRepuesto(repuesto.id, new Resultado<Integer>() {
+            @Override
+            public void exito(Integer abiertas) {
+                runOnUiThread(() -> dialogoEliminar(abiertas == null ? 0 : abiertas));
+            }
+
+            @Override
+            public void error(Exception e) {
+                runOnUiThread(() -> dialogoEliminar(0));
+            }
+        });
+    }
+
+    private void dialogoEliminar(int abiertas) {
+        String mensaje = getString(R.string.eliminar_repuesto_mensaje, repuesto.nombre);
+        if (abiertas > 0) {
+            mensaje = getResources().getQuantityString(R.plurals.aviso_repuesto_en_ordenes, abiertas, abiertas) + "\n\n" + mensaje;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.eliminar_repuesto_titulo)
-                .setMessage(getString(R.string.eliminar_repuesto_mensaje, repuesto.nombre))
+                .setMessage(mensaje)
                 .setNegativeButton(R.string.cancelar, null)
                 .setPositiveButton(R.string.eliminar, (dialogo, boton) ->
                         repuestos.eliminar(repuesto.id, new Resultado<Boolean>() {

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_ordenes">Órdenes</string>
+    <string name="ordenes">Órdenes</string>
+    <string name="orden">Orden</string>
+    <string name="nueva_orden">Nueva orden</string>
+    <string name="editar_orden">Editar orden</string>
+    <string name="buscar_ordenes">Buscar por folio, cliente o dispositivo</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_sin_asignar">Sin asignar</string>
+    <string name="orden_estado_pendiente">Pendiente</string>
+    <string name="orden_estado_en_progreso">En progreso</string>
+    <string name="orden_estado_completada">Completada</string>
+    <string name="orden_estado_cancelada">Cancelada</string>
+    <string name="sin_asignar">Sin asignar</string>
+    <string name="sin_ordenes">Aún no hay órdenes</string>
+    <string name="sin_ordenes_detalle">Registra el primer equipo con el botón +.</string>
+    <string name="sin_ordenes_estado">Sin órdenes con este filtro</string>
+    <string name="sin_ordenes_estado_detalle">Prueba con otro estado o limpia el filtro.</string>
+    <string name="sin_resultados_ordenes_detalle">Revisa el folio, el cliente o el dispositivo.</string>
+    <string name="orden_pendiente_envio">Pendiente de enviar a la nube</string>
+
+    <string name="seccion_dispositivo_falla">Dispositivo y falla</string>
+    <string name="seccion_cotizacion">Cotización</string>
+    <string name="seccion_tecnico_orden">Técnico</string>
+    <string name="seccion_repuestos_usados">Repuestos usados</string>
+    <string name="campo_categoria_dispositivo">Categoría del dispositivo</string>
+    <string name="campo_dispositivo">Dispositivo</string>
+    <string name="placeholder_dispositivo">Samsung Galaxy A21</string>
+    <string name="campo_falla">Falla reportada</string>
+    <string name="campo_cotizacion">Cotización inicial ($)</string>
+    <string name="campo_cliente_orden">Cliente</string>
+    <string name="elegir_cliente">Elegir cliente</string>
+    <string name="toca_para_elegir">Toca para elegir</string>
+    <string name="categoria">Categoría</string>
+    <string name="falla">Falla</string>
+    <string name="fecha">Fecha</string>
+    <string name="total_repuestos">Repuestos</string>
+    <string name="telefono_cliente">Teléfono</string>
+
+    <string name="paso_x_de_y">Paso %1$d de %2$d</string>
+    <string name="paso_cliente">Cliente</string>
+    <string name="paso_dispositivo">Dispositivo y falla</string>
+    <string name="paso_cotizacion">Cotización y resumen</string>
+    <string name="atras">Atrás</string>
+    <string name="continuar">Continuar</string>
+    <string name="crear_orden">Crear orden</string>
+    <string name="seccion_resumen">Resumen</string>
+    <string name="sin_clientes_para_orden">Primero registra un cliente activo en la pestaña Clientes.</string>
+    <string name="error_cliente_orden">Elige un cliente</string>
+    <string name="error_categoria_orden">Elige una categoría</string>
+    <string name="error_dispositivo">Escribe el dispositivo</string>
+    <string name="error_falla">Describe la falla reportada</string>
+    <string name="error_cotizacion">Escribe una cotización válida (0 o más)</string>
+    <string name="orden_creada">Orden creada</string>
+    <string name="orden_guardada">Orden guardada</string>
+    <string name="orden_final_aviso">La orden ya está cerrada y no se puede modificar.</string>
+
+    <string name="cambiar_estado">Cambiar estado</string>
+    <string name="volver_atras_cancelar">Volver</string>
+    <string name="estado_desc_en_progreso">El técnico empieza a trabajar en el equipo</string>
+    <string name="estado_desc_completada">La reparación terminó y el equipo se puede entregar</string>
+    <string name="estado_desc_cancelada">Se cierra la orden y los repuestos vuelven al inventario</string>
+    <string name="estado_requiere_tecnico">Asigna un técnico primero</string>
+    <string name="sin_transiciones">Esta orden ya está cerrada y no tiene más cambios de estado.</string>
+    <string name="cancelar_orden_titulo">¿Cancelar la orden?</string>
+    <string name="cancelar_orden_sin_repuestos">La orden %1$s se cerrará y no se podrá reabrir.</string>
+    <plurals name="cancelar_orden_repuestos">
+        <item quantity="one">La orden %1$s se cerrará y no se podrá reabrir. Se devolverá %2$d unidad al inventario.</item>
+        <item quantity="other">La orden %1$s se cerrará y no se podrá reabrir. Se devolverán %2$d unidades al inventario.</item>
+    </plurals>
+    <string name="cancelar_orden_confirmar">Cancelar orden</string>
+    <string name="estado_cambiado">Estado actualizado</string>
+    <string name="orden_cancelada_aviso">Orden cancelada</string>
+
+    <string name="asignar_tecnico">Asignar técnico</string>
+    <string name="cambiar_tecnico">Cambiar técnico</string>
+    <string name="sin_tecnicos_para_asignar">No hay técnicos registrados todavía.</string>
+    <string name="motivo_ocupado">Ocupado</string>
+    <string name="motivo_inactivo">Inactivo</string>
+    <string name="motivo_sin_especialidad">Sin la especialidad requerida (%1$s)</string>
+    <string name="tecnico_asignado">Técnico asignado</string>
+    <string name="especialidad_requerida">Se necesita especialidad en %1$s</string>
+
+    <string name="agregar_repuesto_orden">Agregar repuesto</string>
+    <string name="buscar_repuesto_orden">Buscar repuesto</string>
+    <string name="sin_repuestos_orden">Aún no se usaron repuestos</string>
+    <string name="sin_repuestos_encontrados">No hay repuestos que coincidan.</string>
+    <string name="disponible_n">Disponible: %1$d</string>
+    <string name="cantidad">Cantidad</string>
+    <string name="agregar">Agregar</string>
+    <string name="repuesto_agregado">Repuesto agregado y stock descontado</string>
+    <string name="error_stock_insuficiente">No hay stock suficiente de ese repuesto</string>
+    <string name="linea_detalle">%1$s · %2$d × %3$s</string>
+    <string name="dispositivo_categoria">%1$s · %2$s</string>
+    <string name="campo_cotizacion_corta">Cotización inicial</string>
+    <string name="modulo_ordenes">Órdenes</string>
+    <plurals name="aviso_repuesto_en_ordenes">
+        <item quantity="one">Atención: este repuesto está en %1$d orden abierta.</item>
+        <item quantity="other">Atención: este repuesto está en %1$d órdenes abiertas.</item>
+    </plurals>
+    <plurals name="aviso_tecnico_con_ordenes">
+        <item quantity="one">Atención: tiene %1$d orden en progreso.</item>
+        <item quantity="other">Atención: tiene %1$d órdenes en progreso.</item>
+    </plurals>
+</resources>
