@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import sv.edu.ues.dam235.compucel.datos.local.AppDatabase;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
+import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
@@ -39,7 +40,7 @@ public class SincronizadorTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         db = Room.inMemoryDatabaseBuilder(ctx, AppDatabase.class).allowMainThreadQueries().build();
         remoto = new RemotoFalso();
-        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), remoto, red::get, Runnable::run);
+        sincronizador = new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), remoto, red::get, Runnable::run);
     }
 
     @After
@@ -95,6 +96,16 @@ public class SincronizadorTest {
         assertEquals(1, res.valor.enviados);
         assertTrue(db.tecnicoDao().pendientes().isEmpty());
         assertEquals("01234567-8", remoto.tecnicos.get(t.id).get("dui"));
+    }
+
+    @Test
+    public void sincronizarEnviaTambienLosMovimientosPendientes() throws Exception {
+        MovimientoEntity m = MovimientoEntity.nuevo("r1", MovimientoEntity.Tipo.SALIDA_ORDEN, 2, "OR-0001", "erick@ues.edu.sv");
+        db.movimientoDao().guardar(m);
+        Esperar.Respuesta<ResumenSync> res = Esperar.respuesta(sincronizador::sincronizarTodo);
+        assertEquals(1, res.valor.enviados);
+        assertTrue(db.movimientoDao().pendientes().isEmpty());
+        assertEquals("OR-0001", remoto.movimientos.get(m.id).get("folio"));
     }
 
     @Test

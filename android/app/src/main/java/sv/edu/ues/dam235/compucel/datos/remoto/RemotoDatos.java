@@ -4,6 +4,7 @@ import java.util.List;
 
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
+import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
@@ -35,4 +36,9 @@ public interface RemotoDatos {
     void guardarTecnico(TecnicoEntity tecnico, Resultado<Void> resultado);
 
     void listarTecnicos(Resultado<List<TecnicoEntity>> resultado);
+
+    /** El historial de movimientos solo se crea: un reenvio del mismo movimiento no lo cambia. */
+    void guardarMovimiento(MovimientoEntity movimiento, Resultado<Void> resultado);
+
+    void listarMovimientos(Resultado<List<MovimientoEntity>> resultado);
 }

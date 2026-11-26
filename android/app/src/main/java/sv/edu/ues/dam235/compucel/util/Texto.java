@@ -1,6 +1,9 @@
 package sv.edu.ues.dam235.compucel.util;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /** Formatos de texto de la interfaz (avatares de iniciales y telefono 0000-0000). */
 public final class Texto {
@@ -41,5 +44,16 @@ public final class Texto {
             digitos = digitos.substring(0, 9);
         }
         return digitos.length() > 8 ? digitos.substring(0, 8) + "-" + digitos.substring(8) : digitos;
+    }
+
+    /** dd/MM/aaaa HH:mm, hora de 24 h, en la zona dada. */
+    public static String fechaHora(long momento, TimeZone zona) {
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.US);
+        formato.setTimeZone(zona);
+        return formato.format(new Date(momento));
+    }
+
+    public static String fechaHora(long momento) {
+        return fechaHora(momento, TimeZone.getDefault());
     }
 }

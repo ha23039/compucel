@@ -3,7 +3,7 @@ package sv.edu.ues.dam235.compucel.datos;
 /** Errores esperados que la interfaz muestra al usuario. */
 public class ErrorNegocio extends Exception {
 
-    public enum Tipo { SIN_CONEXION, CORREO_EXISTE, CREDENCIALES, SIN_CUENTA_LOCAL, CODIGO_EXISTE, DUI_EXISTE }
+    public enum Tipo { SIN_CONEXION, CORREO_EXISTE, CREDENCIALES, SIN_CUENTA_LOCAL, CODIGO_EXISTE, DUI_EXISTE, STOCK_INSUFICIENTE }
 
     private final Tipo tipo;
 

@@ -66,6 +66,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Movimientos de stock: historial que solo se crea. Reenviar el mismo movimiento no lo cambia
+    match /movimientos/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['repuestoId', 'tipo', 'cantidad', 'folio', 'fecha', 'creadoPor', 'actualizadoEn'])
+        && request.resource.data.repuestoId is string
+        && request.resource.data.tipo in ['SALIDA_ORDEN', 'ENTRADA_CANCELACION']
+        && request.resource.data.cantidad is int
+        && request.resource.data.cantidad > 0
+        && request.resource.data.fecha is int
+        && request.resource.data.actualizadoEn is int;
+      allow update: if request.resource.data == resource.data;
+      allow delete: if false;
+    }
+
     // Cualquier otra coleccion queda cerrada
     match /{documento=**} {
       allow read, write: if false;

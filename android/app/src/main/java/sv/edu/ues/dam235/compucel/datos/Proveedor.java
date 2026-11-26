@@ -47,10 +47,16 @@ public final class Proveedor {
         return new TecnicoRepositorio(AppDatabase.obtener(app).tecnicoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static MovimientoRepositorio movimientos(Context context) {
+        Context app = context.getApplicationContext();
+        AppDatabase db = AppDatabase.obtener(app);
+        return new MovimientoRepositorio(db.movimientoDao(), db.repuestoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
+    }
+
     public static Sincronizador sincronizador(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);
-        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), remoto(),
+        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), remoto(),
                 () -> Red.hayInternet(app), EXECUTOR);
     }
 

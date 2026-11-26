@@ -48,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
     private int pendientesClientes;
     private int pendientesRepuestos;
     private int pendientesTecnicos;
+    private int pendientesMovimientos;
     private ConnectivityManager.NetworkCallback callbackRed;
 
     @Override
@@ -76,19 +77,28 @@ public class MainActivity extends AppCompatActivity {
         // Total de cambios pendientes (perfil + clientes + repuestos + tecnicos) para la barra y la pantalla de inicio
         Proveedor.usuarios(this).pendientes().observe(this, n -> {
             pendientesUsuario = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                + pendientesMovimientos);
         });
         Proveedor.clientes(this).pendientes().observe(this, n -> {
             pendientesClientes = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                + pendientesMovimientos);
         });
         Proveedor.repuestos(this).pendientes().observe(this, n -> {
             pendientesRepuestos = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                + pendientesMovimientos);
         });
         Proveedor.tecnicos(this).pendientes().observe(this, n -> {
             pendientesTecnicos = n == null ? 0 : n;
-            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos);
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                + pendientesMovimientos);
+        });
+        Proveedor.movimientos(this).pendientes().observe(this, n -> {
+            pendientesMovimientos = n == null ? 0 : n;
+            pendientes.setValue(pendientesUsuario + pendientesClientes + pendientesRepuestos + pendientesTecnicos
+                    + pendientesMovimientos);
         });
         pendientes.observe(this, n -> actualizarIconoSync());
         hayRed.observe(this, conectado -> actualizarIconoSync());

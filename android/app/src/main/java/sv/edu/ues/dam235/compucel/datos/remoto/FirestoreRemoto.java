@@ -17,17 +17,19 @@ import java.util.List;
 
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
+import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
-/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes", "repuestos" y "tecnicos"). */
+/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes", "repuestos", "tecnicos" y "movimientos"). */
 public class FirestoreRemoto implements RemotoDatos {
 
     private static final String USUARIOS = "usuarios";
     private static final String CLIENTES = "clientes";
     private static final String REPUESTOS = "repuestos";
     private static final String TECNICOS = "tecnicos";
+    private static final String MOVIMIENTOS = "movimientos";
 
     private final FirebaseFirestore db;
 
@@ -146,6 +148,32 @@ public class FirestoreRemoto implements RemotoDatos {
                             List<TecnicoEntity> lista = new ArrayList<>();
                             for (QueryDocumentSnapshot documento : task.getResult()) {
                                 lista.add(TecnicoEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void guardarMovimiento(MovimientoEntity movimiento, Resultado<Void> resultado) {
+        db.collection(MOVIMIENTOS).document(movimiento.id).set(movimiento.toMap())
+                .addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void listarMovimientos(Resultado<List<MovimientoEntity>> resultado) {
+        // Solo del servidor, por la misma razon que los clientes
+        db.collection(MOVIMIENTOS).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<MovimientoEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(MovimientoEntity.fromMap(documento.getId(), documento.getData()));
                             }
                             resultado.exito(lista);
                         } else {

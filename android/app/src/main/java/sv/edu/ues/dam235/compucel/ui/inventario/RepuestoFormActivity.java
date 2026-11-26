@@ -82,6 +82,9 @@ public class RepuestoFormActivity extends AppCompatActivity {
             // El codigo identifica al repuesto: solo se escribe al crearlo
             tilCodigo.getEditText().setEnabled(false);
             tilCodigo.setHelperText(getString(R.string.ayuda_codigo_fijo));
+            // La cantidad inicial se escribe solo en el alta; despues cambia con los movimientos de las ordenes
+            tilStock.getEditText().setEnabled(false);
+            tilStock.setHelperText(getString(R.string.ayuda_stock_fijo));
             repuestos.observar(id).observe(this, existente -> {
                 if (existente != null && repuesto == null) {
                     repuesto = existente;

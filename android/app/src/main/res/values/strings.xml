@@ -320,4 +320,11 @@
     </plurals>
     <string name="modulo_tecnicos">Técnicos</string>
     <string name="mas_tecnicos_detalle">Equipo del taller y su disponibilidad</string>
+
+    <!-- Movimientos de stock -->
+    <string name="movimiento_salida">Salida por orden</string>
+    <string name="movimiento_entrada">Entrada por cancelación</string>
+    <string name="movimiento_folio">Orden %s</string>
+    <string name="ayuda_stock_fijo">El stock cambia con los movimientos de las órdenes</string>
+    <string name="modulo_movimientos">Movimientos de stock</string>
 </resources>

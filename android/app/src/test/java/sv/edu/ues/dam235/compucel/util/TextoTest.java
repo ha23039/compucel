@@ -39,4 +39,11 @@ public class TextoTest {
         assertEquals("01234567-8", Texto.formatoDui("01234567-89"));
         assertEquals("", Texto.formatoDui(null));
     }
+
+    @Test
+    public void fechaYHoraEnFormatoDeLaApp() {
+        java.util.TimeZone utc = java.util.TimeZone.getTimeZone("UTC");
+        assertEquals("01/12/2026 09:05", Texto.fechaHora(1_796_115_900_000L, utc));
+        assertEquals("01/12/2026 03:05", Texto.fechaHora(1_796_115_900_000L, java.util.TimeZone.getTimeZone("America/El_Salvador")));
+    }
 }

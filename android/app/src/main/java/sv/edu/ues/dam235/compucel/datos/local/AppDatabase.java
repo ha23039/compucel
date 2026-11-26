@@ -11,8 +11,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
-@Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class},
-        version = 3, exportSchema = false)
+@Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
+        MovimientoEntity.class}, version = 4, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -25,6 +25,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract RepuestoDao repuestoDao();
 
     public abstract TecnicoDao tecnicoDao();
+
+    public abstract MovimientoDao movimientoDao();
 
     /** Version 2: agrega el inventario de repuestos sin tocar usuarios ni clientes. */
     static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -47,12 +49,23 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 4: agrega el historial de movimientos de stock. */
+    static final Migration MIGRACION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `movimientos` (`id` TEXT NOT NULL, `repuestoId` TEXT, `tipo` TEXT,"
+                    + " `cantidad` INTEGER NOT NULL, `folio` TEXT, `fecha` INTEGER NOT NULL, `creadoPor` TEXT,"
+                    + " `estadoSync` TEXT, `actualizadoEn` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_movimientos_repuestoId` ON `movimientos` (`repuestoId`)");
+        }
+    };
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build();
                 }
             }
         }

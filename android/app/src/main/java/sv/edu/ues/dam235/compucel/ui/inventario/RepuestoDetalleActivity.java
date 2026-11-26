@@ -4,7 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -12,6 +14,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,10 +24,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import sv.edu.ues.dam235.compucel.R;
 import sv.edu.ues.dam235.compucel.datos.Proveedor;
+import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
 import sv.edu.ues.dam235.compucel.datos.RepuestoRepositorio;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.util.Texto;
+
+import java.util.List;
 
 /** INV-02 Detalle del repuesto con editar y eliminar (INV-04). */
 public class RepuestoDetalleActivity extends AppCompatActivity {
@@ -60,6 +67,7 @@ public class RepuestoDetalleActivity extends AppCompatActivity {
             repuesto = actual;
             mostrar(actual);
         });
+        Proveedor.movimientos(this).deRepuesto(id).observe(this, this::mostrarMovimientos);
     }
 
     @Override
@@ -108,6 +116,33 @@ public class RepuestoDetalleActivity extends AppCompatActivity {
         dato(findViewById(R.id.filaDescripcion), R.string.etiqueta_descripcion, r.descripcion);
         if (menu != null) {
             actualizarMenu(r);
+        }
+    }
+
+    // INV-02: historial de solo lectura, del mas reciente al mas antiguo
+    private void mostrarMovimientos(List<MovimientoEntity> movimientos) {
+        ViewGroup lista = findViewById(R.id.listaMovimientos);
+        View vacio = findViewById(R.id.vacioMovimientos);
+        lista.removeAllViews();
+        boolean hay = movimientos != null && !movimientos.isEmpty();
+        vacio.setVisibility(hay ? View.GONE : View.VISIBLE);
+        lista.setVisibility(hay ? View.VISIBLE : View.GONE);
+        if (!hay) {
+            return;
+        }
+        for (MovimientoEntity m : movimientos) {
+            View fila = LayoutInflater.from(this).inflate(R.layout.item_movimiento, lista, false);
+            boolean entrada = m.tipoActual() == MovimientoEntity.Tipo.ENTRADA_CANCELACION;
+            ((TextView) fila.findViewById(R.id.tvTipo)).setText(entrada ? R.string.movimiento_entrada : R.string.movimiento_salida);
+            String fecha = Texto.fechaHora(m.fecha);
+            if (m.folio != null && !m.folio.isEmpty()) {
+                fecha += " · " + getString(R.string.movimiento_folio, m.folio);
+            }
+            ((TextView) fila.findViewById(R.id.tvFecha)).setText(fecha);
+            TextView cantidad = fila.findViewById(R.id.tvCantidad);
+            cantidad.setText((entrada ? "+" : "-") + m.cantidad);
+            cantidad.setTextColor(ContextCompat.getColor(this, entrada ? R.color.exito_texto : R.color.error_texto));
+            lista.addView(fila);
         }
     }
 
