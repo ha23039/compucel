@@ -53,10 +53,17 @@ public final class Proveedor {
         return new MovimientoRepositorio(db.movimientoDao(), db.repuestoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static OrdenRepositorio ordenes(Context context) {
+        Context app = context.getApplicationContext();
+        AppDatabase db = AppDatabase.obtener(app);
+        return new OrdenRepositorio(db.ordenDao(), db.clienteDao(), db.tecnicoDao(), db.repuestoDao(),
+                db.movimientoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
+    }
+
     public static Sincronizador sincronizador(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);
-        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), remoto(),
+        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), db.ordenDao(), remoto(),
                 () -> Red.hayInternet(app), EXECUTOR);
     }
 

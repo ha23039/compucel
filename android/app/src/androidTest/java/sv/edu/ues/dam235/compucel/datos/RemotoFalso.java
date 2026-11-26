@@ -7,6 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
@@ -20,6 +22,8 @@ public class RemotoFalso implements RemotoDatos {
     public final Map<String, Map<String, Object>> repuestos = new ConcurrentHashMap<>();
     public final Map<String, Map<String, Object>> tecnicos = new ConcurrentHashMap<>();
     public final Map<String, Map<String, Object>> movimientos = new ConcurrentHashMap<>();
+    public final Map<String, Map<String, Object>> ordenes = new ConcurrentHashMap<>();
+    public final Map<String, Map<String, Object>> lineasOrden = new ConcurrentHashMap<>();
     public volatile boolean fallar;
     public volatile boolean noResponder;
     public volatile int escriturasCliente;
@@ -139,6 +143,44 @@ public class RemotoFalso implements RemotoDatos {
             List<MovimientoEntity> lista = new ArrayList<>();
             for (Map.Entry<String, Map<String, Object>> e : movimientos.entrySet()) {
                 lista.add(MovimientoEntity.fromMap(e.getKey(), e.getValue()));
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void guardarOrden(OrdenEntity orden, Resultado<Void> resultado) {
+        if (responder(resultado)) {
+            ordenes.put(orden.id, orden.toMap());
+            resultado.exito(null);
+        }
+    }
+
+    @Override
+    public void listarOrdenes(Resultado<List<OrdenEntity>> resultado) {
+        if (responder(resultado)) {
+            List<OrdenEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : ordenes.entrySet()) {
+                lista.add(OrdenEntity.fromMap(e.getKey(), e.getValue()));
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void guardarLineaOrden(OrdenRepuestoEntity linea, Resultado<Void> resultado) {
+        if (responder(resultado)) {
+            lineasOrden.put(linea.id, linea.toMap());
+            resultado.exito(null);
+        }
+    }
+
+    @Override
+    public void listarLineasOrden(Resultado<List<OrdenRepuestoEntity>> resultado) {
+        if (responder(resultado)) {
+            List<OrdenRepuestoEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : lineasOrden.entrySet()) {
+                lista.add(OrdenRepuestoEntity.fromMap(e.getKey(), e.getValue()));
             }
             resultado.exito(lista);
         }

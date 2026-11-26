@@ -8,6 +8,9 @@ import sv.edu.ues.dam235.compucel.datos.local.ClienteDao;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.MovimientoDao;
 import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenDao;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoDao;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoDao;
@@ -25,21 +28,24 @@ public class Sincronizador {
     private final RepuestoDao repuestoDao;
     private final TecnicoDao tecnicoDao;
     private final MovimientoDao movimientoDao;
+    private final OrdenDao ordenDao;
     private final UsuarioRepositorio usuarios;
     private final ClienteRepositorio clientes;
     private final RepuestoRepositorio repuestos;
     private final TecnicoRepositorio tecnicos;
     private final MovimientoRepositorio movimientos;
+    private final OrdenRepositorio ordenes;
     private final Red.ConexionDisponible conexion;
     private final Executor executor;
 
     public Sincronizador(UsuarioDao usuarioDao, ClienteDao clienteDao, RepuestoDao repuestoDao, TecnicoDao tecnicoDao,
-                         MovimientoDao movimientoDao, RemotoDatos remoto, Red.ConexionDisponible conexion, Executor executor) {
+                         MovimientoDao movimientoDao, OrdenDao ordenDao, RemotoDatos remoto, Red.ConexionDisponible conexion, Executor executor) {
         this.usuarioDao = usuarioDao;
         this.clienteDao = clienteDao;
         this.repuestoDao = repuestoDao;
         this.tecnicoDao = tecnicoDao;
         this.movimientoDao = movimientoDao;
+        this.ordenDao = ordenDao;
         this.conexion = conexion;
         this.executor = executor;
         // Se usan solo para enviar; el trabajo ya corre en el executor de este objeto
@@ -48,6 +54,7 @@ public class Sincronizador {
         this.repuestos = new RepuestoRepositorio(repuestoDao, remoto, conexion, Runnable::run);
         this.tecnicos = new TecnicoRepositorio(tecnicoDao, remoto, conexion, Runnable::run);
         this.movimientos = new MovimientoRepositorio(movimientoDao, repuestoDao, remoto, conexion, Runnable::run);
+        this.ordenes = new OrdenRepositorio(ordenDao, clienteDao, tecnicoDao, repuestoDao, movimientoDao, remoto, conexion, Runnable::run);
     }
 
     public void sincronizarTodo(Resultado<ResumenSync> resultado) {
@@ -62,8 +69,11 @@ public class Sincronizador {
             List<RepuestoEntity> repuestosPendientes = repuestoDao.pendientes();
             List<TecnicoEntity> tecnicosPendientes = tecnicoDao.pendientes();
             List<MovimientoEntity> movimientosPendientes = movimientoDao.pendientes();
+            List<OrdenEntity> ordenesPendientes = ordenDao.pendientes();
+            List<OrdenRepuestoEntity> lineasPendientes = ordenDao.lineasPendientes();
             int total = usuariosPendientes.size() + clientesPendientes.size() + repuestosPendientes.size()
-                    + tecnicosPendientes.size() + movimientosPendientes.size();
+                    + tecnicosPendientes.size() + movimientosPendientes.size() + ordenesPendientes.size()
+                    + lineasPendientes.size();
             try {
                 for (UsuarioEntity usuario : usuariosPendientes) {
                     if (usuarios.enviar(usuario)) {
@@ -98,6 +108,20 @@ public class Sincronizador {
                         resumen.enviados++;
                     } else {
                         fallo(resumen, "Movimiento de stock");
+                    }
+                }
+                for (OrdenEntity orden : ordenesPendientes) {
+                    if (ordenes.enviar(orden)) {
+                        resumen.enviados++;
+                    } else {
+                        fallo(resumen, "Orden " + orden.folio);
+                    }
+                }
+                for (OrdenRepuestoEntity linea : lineasPendientes) {
+                    if (ordenes.enviar(linea)) {
+                        resumen.enviados++;
+                    } else {
+                        fallo(resumen, "Repuesto de la orden");
                     }
                 }
             } catch (TimeoutException e) {

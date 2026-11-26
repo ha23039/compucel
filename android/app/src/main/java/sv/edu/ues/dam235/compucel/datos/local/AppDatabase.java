@@ -12,7 +12,7 @@ import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
 @Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
-        MovimientoEntity.class}, version = 4, exportSchema = false)
+        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 5, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -27,6 +27,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract TecnicoDao tecnicoDao();
 
     public abstract MovimientoDao movimientoDao();
+
+    public abstract OrdenDao ordenDao();
 
     /** Version 2: agrega el inventario de repuestos sin tocar usuarios ni clientes. */
     static final Migration MIGRACION_1_2 = new Migration(1, 2) {
@@ -60,12 +62,30 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 5: agrega las ordenes de reparacion y los repuestos usados en cada una. */
+    static final Migration MIGRACION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `ordenes` (`id` TEXT NOT NULL, `folio` TEXT, `numero` INTEGER NOT NULL,"
+                    + " `clienteId` TEXT, `clienteNombre` TEXT, `categoria` TEXT, `dispositivo` TEXT, `falla` TEXT,"
+                    + " `cotizacion` REAL NOT NULL, `estado` TEXT, `tecnicoId` TEXT, `tecnicoNombre` TEXT,"
+                    + " `creadoPor` TEXT, `creadaEn` INTEGER NOT NULL, `estadoSync` TEXT, `actualizadoEn` INTEGER NOT NULL,"
+                    + " PRIMARY KEY(`id`))");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ordenes_estado` ON `ordenes` (`estado`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ordenes_tecnicoId` ON `ordenes` (`tecnicoId`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `ordenes_repuestos` (`id` TEXT NOT NULL, `ordenId` TEXT, `repuestoId` TEXT,"
+                    + " `codigo` TEXT, `nombre` TEXT, `cantidad` INTEGER NOT NULL, `precio` REAL NOT NULL,"
+                    + " `fecha` INTEGER NOT NULL, `estadoSync` TEXT, `actualizadoEn` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ordenes_repuestos_ordenId` ON `ordenes_repuestos` (`ordenId`)");
+        }
+    };
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5).build();
                 }
             }
         }

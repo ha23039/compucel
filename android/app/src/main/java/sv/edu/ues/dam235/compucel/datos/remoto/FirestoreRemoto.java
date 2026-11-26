@@ -18,11 +18,13 @@ import java.util.List;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
-/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes", "repuestos", "tecnicos" y "movimientos"). */
+/** Base de datos remota en Cloud Firestore (colecciones "usuarios", "clientes", "repuestos", "tecnicos", "movimientos", "ordenes" y "ordenesRepuestos"). */
 public class FirestoreRemoto implements RemotoDatos {
 
     private static final String USUARIOS = "usuarios";
@@ -30,6 +32,8 @@ public class FirestoreRemoto implements RemotoDatos {
     private static final String REPUESTOS = "repuestos";
     private static final String TECNICOS = "tecnicos";
     private static final String MOVIMIENTOS = "movimientos";
+    private static final String ORDENES = "ordenes";
+    private static final String ORDENES_REPUESTOS = "ordenesRepuestos";
 
     private final FirebaseFirestore db;
 
@@ -174,6 +178,57 @@ public class FirestoreRemoto implements RemotoDatos {
                             List<MovimientoEntity> lista = new ArrayList<>();
                             for (QueryDocumentSnapshot documento : task.getResult()) {
                                 lista.add(MovimientoEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void guardarOrden(OrdenEntity orden, Resultado<Void> resultado) {
+        db.collection(ORDENES).document(orden.id).set(orden.toMap())
+                .addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void listarOrdenes(Resultado<List<OrdenEntity>> resultado) {
+        // Solo del servidor, por la misma razon que los clientes
+        db.collection(ORDENES).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<OrdenEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(OrdenEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void guardarLineaOrden(OrdenRepuestoEntity linea, Resultado<Void> resultado) {
+        db.collection(ORDENES_REPUESTOS).document(linea.id).set(linea.toMap())
+                .addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void listarLineasOrden(Resultado<List<OrdenRepuestoEntity>> resultado) {
+        db.collection(ORDENES_REPUESTOS).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<OrdenRepuestoEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(OrdenRepuestoEntity.fromMap(documento.getId(), documento.getData()));
                             }
                             resultado.exito(lista);
                         } else {
