@@ -22,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.List;
 
 import sv.edu.ues.dam235.compucel.R;
+import sv.edu.ues.dam235.compucel.datos.Actor;
 import sv.edu.ues.dam235.compucel.datos.ErrorNegocio;
 import sv.edu.ues.dam235.compucel.datos.FiltroRepuestos;
 import sv.edu.ues.dam235.compucel.datos.OrdenRepositorio;
@@ -66,6 +67,9 @@ final class HojasOrden {
                             case SIN_TECNICO:
                                 mensaje = R.string.estado_requiere_tecnico;
                                 break;
+                            case SIN_PERMISO:
+                                mensaje = R.string.error_sin_permiso;
+                                break;
                             default:
                                 break;
                         }
@@ -79,7 +83,7 @@ final class HojasOrden {
     // ---- ORD-05 ----
 
     static void cambiarEstado(AppCompatActivity a, OrdenEntity orden, int unidadesADevolver,
-                              OrdenRepositorio repo, String usuario) {
+                              OrdenRepositorio repo, Actor actor) {
         BottomSheetDialog hoja = new BottomSheetDialog(a);
         View vista = LayoutInflater.from(a).inflate(R.layout.hoja_estado, null);
         hoja.setContentView(vista);
@@ -111,12 +115,42 @@ final class HojasOrden {
             }
             OrdenEntity.Estado destino = (OrdenEntity.Estado) elegido.getTag();
             if (destino == OrdenEntity.Estado.CANCELADA) {
-                confirmarCancelacion(a, hoja, orden, unidadesADevolver, repo, usuario);
+                confirmarCancelacion(a, hoja, orden, unidadesADevolver, repo, actor);
             } else {
-                aplicarEstado(a, hoja, orden, destino, repo, usuario, R.string.estado_cambiado);
+                aplicarEstado(a, hoja, orden, destino, repo, actor, R.string.estado_cambiado);
             }
         });
         hoja.show();
+    }
+
+    /**
+     * MIS-02: el boton contextual del Tecnico. Pendiente pasa a En progreso y En progreso a Completada,
+     * esta ultima con confirmacion porque no se puede deshacer.
+     */
+    static void avanzar(AppCompatActivity a, OrdenEntity orden, OrdenRepositorio repo, Actor actor) {
+        OrdenEntity.Estado destino = siguiente(orden.estadoActual());
+        if (destino == null) {
+            return;
+        }
+        if (destino == OrdenEntity.Estado.EN_PROGRESO) {
+            aplicarEstado(a, null, orden, destino, repo, actor, R.string.estado_cambiado);
+            return;
+        }
+        new MaterialAlertDialogBuilder(a)
+                .setTitle(R.string.completar_orden_titulo)
+                .setMessage(a.getString(R.string.completar_orden_mensaje, orden.folio))
+                .setNegativeButton(R.string.volver_atras_cancelar, null)
+                .setPositiveButton(R.string.completar_orden_confirmar, (d, b) ->
+                        aplicarEstado(a, null, orden, destino, repo, actor, R.string.estado_cambiado))
+                .show();
+    }
+
+    /** Estado al que el Tecnico puede llevar la orden, o null si no tiene accion (orden finalizada). */
+    static OrdenEntity.Estado siguiente(OrdenEntity.Estado actual) {
+        if (actual == OrdenEntity.Estado.PENDIENTE) {
+            return OrdenEntity.Estado.EN_PROGRESO;
+        }
+        return actual == OrdenEntity.Estado.EN_PROGRESO ? OrdenEntity.Estado.COMPLETADA : null;
     }
 
     private static int descripcion(OrdenEntity.Estado destino) {
@@ -132,7 +166,7 @@ final class HojasOrden {
 
     // Cancelar no se puede deshacer: el dialogo dice cuantas unidades vuelven al inventario
     private static void confirmarCancelacion(AppCompatActivity a, BottomSheetDialog hoja, OrdenEntity orden,
-                                             int unidades, OrdenRepositorio repo, String usuario) {
+                                             int unidades, OrdenRepositorio repo, Actor actor) {
         String mensaje = unidades > 0
                 ? a.getResources().getQuantityString(R.plurals.cancelar_orden_repuestos, unidades, orden.folio, unidades)
                 : a.getString(R.string.cancelar_orden_sin_repuestos, orden.folio);
@@ -141,13 +175,13 @@ final class HojasOrden {
                 .setMessage(mensaje)
                 .setNegativeButton(R.string.volver_atras_cancelar, null)
                 .setPositiveButton(R.string.cancelar_orden_confirmar, (d, b) ->
-                        aplicarEstado(a, hoja, orden, OrdenEntity.Estado.CANCELADA, repo, usuario, R.string.orden_cancelada_aviso))
+                        aplicarEstado(a, hoja, orden, OrdenEntity.Estado.CANCELADA, repo, actor, R.string.orden_cancelada_aviso))
                 .show();
     }
 
     private static void aplicarEstado(AppCompatActivity a, BottomSheetDialog hoja, OrdenEntity orden,
-                                      OrdenEntity.Estado destino, OrdenRepositorio repo, String usuario, int aviso) {
-        repo.cambiarEstado(orden.id, destino, usuario, avisar(a, hoja, aviso, R.string.guardado_local));
+                                      OrdenEntity.Estado destino, OrdenRepositorio repo, Actor actor, int aviso) {
+        repo.cambiarEstado(orden.id, destino, actor, avisar(a, hoja, aviso, R.string.guardado_local));
     }
 
     // ---- ORD-06 ----
@@ -234,7 +268,7 @@ final class HojasOrden {
     // ---- ORD-07 ----
 
     static void agregarRepuesto(AppCompatActivity a, OrdenEntity orden, RepuestoRepositorio repuestos,
-                                OrdenRepositorio repo, String usuario) {
+                                OrdenRepositorio repo, Actor actor) {
         BottomSheetDialog hoja = new BottomSheetDialog(a);
         View vista = LayoutInflater.from(a).inflate(R.layout.hoja_lista_orden, null);
         hoja.setContentView(vista);
@@ -273,7 +307,7 @@ final class HojasOrden {
                 return;
             }
             btAgregar.setEnabled(false);
-            repo.agregarRepuesto(orden.id, elegido[0].id, cantidad[0], usuario, new Resultado<Boolean>() {
+            repo.agregarRepuesto(orden.id, elegido[0].id, cantidad[0], actor, new Resultado<Boolean>() {
                 @Override
                 public void exito(Boolean sincronizado) {
                     a.runOnUiThread(() -> {

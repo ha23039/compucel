@@ -23,6 +23,7 @@ import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -85,7 +86,7 @@ public class OrdenRepositorioTest {
     }
 
     private Esperar.Respuesta<Boolean> estado(OrdenEntity o, OrdenEntity.Estado destino) throws Exception {
-        return Esperar.respuesta((Resultado<Boolean> x) -> repo.cambiarEstado(o.id, destino, "admin", x));
+        return Esperar.respuesta((Resultado<Boolean> x) -> repo.cambiarEstado(o.id, destino, Actor.admin("admin"), x));
     }
 
     @Test
@@ -157,7 +158,7 @@ public class OrdenRepositorioTest {
         assertEquals(ErrorNegocio.Tipo.ORDEN_FINAL,
                 Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.asignarTecnico(o.id, tecnico.id, x))));
         assertEquals(ErrorNegocio.Tipo.ORDEN_FINAL,
-                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 1, "admin", x))));
+                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 1, Actor.admin("admin"), x))));
         OrdenEntity edicion = db.ordenDao().buscar(o.id);
         edicion.falla = "otra";
         assertEquals(ErrorNegocio.Tipo.ORDEN_FINAL,
@@ -185,7 +186,7 @@ public class OrdenRepositorioTest {
     public void agregarRepuestoDescuentaStockYAnotaMovimientoConElFolio() throws Exception {
         OrdenEntity o = crearOrden("Celular");
         assertEquals(Boolean.TRUE,
-                Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 3, "admin", x)).valor);
+                Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 3, Actor.admin("admin"), x)).valor);
         assertEquals(7, db.repuestoDao().buscar(repuesto.id).stock);
         assertEquals(1, db.ordenDao().lineasDe(o.id).size());
         assertEquals(30, db.ordenDao().lineasDe(o.id).get(0).precio, 0.0001);
@@ -203,11 +204,11 @@ public class OrdenRepositorioTest {
     public void noSePuedeUsarMasStockDelQueHay() throws Exception {
         OrdenEntity o = crearOrden("Celular");
         assertEquals(ErrorNegocio.Tipo.STOCK_INSUFICIENTE,
-                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 11, "admin", x))));
+                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 11, Actor.admin("admin"), x))));
         assertEquals(10, db.repuestoDao().buscar(repuesto.id).stock);
         assertTrue(db.ordenDao().lineasDe(o.id).isEmpty());
         assertTrue(db.movimientoDao().deRepuesto(repuesto.id).isEmpty());
-        assertTrue(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 0, "admin", x)).error
+        assertTrue(Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 0, Actor.admin("admin"), x)).error
                 instanceof IllegalArgumentException);
     }
 
@@ -220,9 +221,9 @@ public class OrdenRepositorioTest {
         bateria.stock = 4;
         bateria.estadoSync = EstadoSync.SINCRONIZADO;
         db.repuestoDao().guardar(bateria);
-        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 3, "admin", x));
-        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 2, "admin", x));
-        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, bateria.id, 1, "admin", x));
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 3, Actor.admin("admin"), x));
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 2, Actor.admin("admin"), x));
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, bateria.id, 1, Actor.admin("admin"), x));
         assertEquals(5, db.repuestoDao().buscar(repuesto.id).stock);
         assertEquals(3, db.repuestoDao().buscar(bateria.id).stock);
 
@@ -246,7 +247,7 @@ public class OrdenRepositorioTest {
     @Test
     public void cancelarSinRedDejaTodoPendienteYCoherente() throws Exception {
         OrdenEntity o = crearOrden("Celular");
-        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 4, "admin", x));
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(o.id, repuesto.id, 4, Actor.admin("admin"), x));
         red.set(false);
         assertEquals(Boolean.FALSE, estado(o, OrdenEntity.Estado.CANCELADA).valor);
         assertEquals(10, db.repuestoDao().buscar(repuesto.id).stock);
@@ -303,5 +304,121 @@ public class OrdenRepositorioTest {
         assertEquals("OR-0050", db.ordenDao().buscar(deOtro.id).folio);
         assertEquals("cambio local", db.ordenDao().buscar(local.id).falla);
         assertEquals(51, db.ordenDao().ultimoNumero() + 1);
+    }
+
+    // ---- Roles: lo que el Tecnico puede y no puede hacer ----
+
+    private Actor luis() {
+        return Actor.tecnico("luis@compucel.test", tecnico.id);
+    }
+
+    private OrdenEntity ordenAsignada() throws Exception {
+        OrdenEntity o = crearOrden("Celular");
+        assertEquals(Boolean.TRUE, Esperar.respuesta((Resultado<Boolean> x) -> repo.asignarTecnico(o.id, tecnico.id, x)).valor);
+        return db.ordenDao().buscar(o.id);
+    }
+
+    private Esperar.Respuesta<Boolean> estadoComo(Actor actor, OrdenEntity o, OrdenEntity.Estado destino) throws Exception {
+        return Esperar.respuesta((Resultado<Boolean> x) -> repo.cambiarEstado(o.id, destino, actor, x));
+    }
+
+    @Test
+    public void crearGuardaElTelefonoDelClienteEnLaOrden() throws Exception {
+        assertEquals("7000-0000", crearOrden("Celular").clienteTelefono);
+        assertEquals("7000-0000", remoto.ordenes.values().iterator().next().get("clienteTelefono"));
+    }
+
+    @Test
+    public void tecnicoIniciaYCompletaSuOrden() throws Exception {
+        OrdenEntity o = ordenAsignada();
+        assertEquals(Boolean.TRUE, estadoComo(luis(), o, OrdenEntity.Estado.EN_PROGRESO).valor);
+        assertEquals(Boolean.TRUE, estadoComo(luis(), o, OrdenEntity.Estado.COMPLETADA).valor);
+        OrdenEntity cerrada = db.ordenDao().buscar(o.id);
+        assertEquals(OrdenEntity.Estado.COMPLETADA, cerrada.estadoActual());
+        assertTrue(cerrada.cerradaEn > 0);
+    }
+
+    @Test
+    public void tecnicoNoPuedeCancelarNiSiQuieraSuOrden() throws Exception {
+        OrdenEntity o = ordenAsignada();
+        assertEquals(ErrorNegocio.Tipo.SIN_PERMISO, Esperar.tipo(estadoComo(luis(), o, OrdenEntity.Estado.CANCELADA)));
+        assertEquals(OrdenEntity.Estado.PENDIENTE, db.ordenDao().buscar(o.id).estadoActual());
+        // El administrador si puede
+        assertEquals(Boolean.TRUE, estado(o, OrdenEntity.Estado.CANCELADA).valor);
+    }
+
+    @Test
+    public void tecnicoNoTocaOrdenesDeOtroNiSinAsignar() throws Exception {
+        OrdenEntity ajena = ordenAsignada();
+        Actor otro = Actor.tecnico("otro@compucel.test", "tecnico-de-otro");
+        assertEquals(ErrorNegocio.Tipo.SIN_PERMISO, Esperar.tipo(estadoComo(otro, ajena, OrdenEntity.Estado.EN_PROGRESO)));
+        OrdenEntity libre = crearOrden("Laptop");
+        assertEquals(ErrorNegocio.Tipo.SIN_PERMISO, Esperar.tipo(estadoComo(luis(), libre, OrdenEntity.Estado.EN_PROGRESO)));
+        assertEquals(OrdenEntity.Estado.PENDIENTE, db.ordenDao().buscar(libre.id).estadoActual());
+    }
+
+    @Test
+    public void tecnicoAgregaRepuestosSoloEnSusOrdenes() throws Exception {
+        OrdenEntity suya = ordenAsignada();
+        assertEquals(Boolean.TRUE, Esperar.respuesta((Resultado<Boolean> x) ->
+                repo.agregarRepuesto(suya.id, repuesto.id, 2, luis(), x)).valor);
+        assertEquals(8, db.repuestoDao().buscar(repuesto.id).stock);
+        OrdenEntity ajena = crearOrden("Laptop");
+        assertEquals(ErrorNegocio.Tipo.SIN_PERMISO, Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) ->
+                repo.agregarRepuesto(ajena.id, repuesto.id, 1, luis(), x))));
+        assertEquals(8, db.repuestoDao().buscar(repuesto.id).stock);
+    }
+
+    @Test
+    public void listaDeTecnicoSoloTraeSusOrdenesYLasCuenta() throws Exception {
+        OrdenEntity suya = ordenAsignada();
+        crearOrden("Laptop");
+        List<OrdenEntity> lista = Valores.de(repo.listaDeTecnico(tecnico.id, "", null));
+        assertEquals(1, lista.size());
+        assertEquals(suya.id, lista.get(0).id);
+        assertEquals(Integer.valueOf(1), Valores.de(repo.cuantasDeTecnico(tecnico.id, OrdenEntity.Estado.PENDIENTE)));
+        assertEquals(Integer.valueOf(0), Valores.de(repo.cuantasDeTecnico(tecnico.id, OrdenEntity.Estado.EN_PROGRESO)));
+        assertTrue(Valores.de(repo.listaDeTecnico(tecnico.id, "no-existe", null)).isEmpty());
+    }
+
+    @Test
+    public void refrescarDeTecnicoSoloBajaSusOrdenesConSusRepuestos() throws Exception {
+        OrdenEntity suya = ordenAsignada();
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.agregarRepuesto(suya.id, repuesto.id, 2, luis(), x));
+        OrdenEntity ajena = crearOrden("Laptop");
+        // Un telefono nuevo: no tiene nada de las ordenes
+        for (OrdenEntity o : db.ordenDao().todas()) {
+            db.ordenDao().quitarLineas(o.id);
+            db.ordenDao().quitar(o.id);
+        }
+        Esperar.Respuesta<Integer> r = Esperar.respuesta((Resultado<Integer> x) -> repo.refrescarDeTecnico(tecnico.id, x));
+        assertEquals(Integer.valueOf(1), r.valor);
+        assertNotNull(db.ordenDao().buscar(suya.id));
+        assertNull(db.ordenDao().buscar(ajena.id));
+        assertEquals(1, db.ordenDao().lineasDe(suya.id).size());
+    }
+
+    @Test
+    public void refrescarDeTecnicoSueltaLaOrdenQueLeQuitaronPeroNoLaPendiente() throws Exception {
+        OrdenEntity suya = ordenAsignada();
+        OrdenEntity segunda = crearOrden("Laptop");
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.asignarTecnico(segunda.id, tecnico.id, x));
+        // El administrador reasigna ambas en la nube; en el telefono una tiene un cambio sin enviar
+        remoto.ordenes.get(suya.id).put("tecnicoId", "otro");
+        remoto.ordenes.get(segunda.id).put("tecnicoId", "otro");
+        OrdenEntity pendiente = db.ordenDao().buscar(segunda.id);
+        pendiente.estadoSync = EstadoSync.PENDIENTE;
+        db.ordenDao().guardar(pendiente);
+
+        Esperar.respuesta((Resultado<Integer> x) -> repo.refrescarDeTecnico(tecnico.id, x));
+        assertNull(db.ordenDao().buscar(suya.id));
+        assertNotNull(db.ordenDao().buscar(segunda.id));
+    }
+
+    @Test
+    public void refrescarDeTecnicoSinRedFalla() throws Exception {
+        red.set(false);
+        assertEquals(ErrorNegocio.Tipo.SIN_CONEXION,
+                Esperar.tipo(Esperar.respuesta((Resultado<Integer> x) -> repo.refrescarDeTecnico(tecnico.id, x))));
     }
 }

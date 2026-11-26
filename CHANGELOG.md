@@ -15,6 +15,10 @@ Aquí anotamos los cambios importantes de cada versión. El formato se basa en [
 - Reportes: índice y seis reportes (reparaciones por estado, ingresos, repuestos más utilizados, órdenes sin asignar, productividad por técnico y estado de inventario). Filtro Hoy, 7 días, Mes o Rango de fechas, y exportación a CSV con botón Compartir.
 - Las órdenes guardan cuándo se cerraron (base local en versión 6), para que los ingresos y la productividad se cuenten por fecha de cierre.
 - Órdenes en la sincronización y en las reglas de Firestore (`ordenes`, `ordenesRepuestos`). Base de datos local en versión 5.
+- Roles de Administrador y Técnico. El registro público crea Administradores; solo el Administrador crea cuentas de técnico, dentro del alta o edición del técnico (sección "Acceso a la app": correo y contraseña temporal) y puede restablecerles la contraseña.
+- Vistas del Técnico: barra inferior con Mis órdenes, Repuestos y Cuenta. Mis órdenes muestra solo sus órdenes con el resumen de pendientes y en progreso; el detalle tiene un botón contextual (Iniciar reparación, Marcar como completada), llamada al cliente y agregar repuestos. Los repuestos son de solo lectura. No ve clientes, técnicos ni reportes.
+- El Técnico no puede cancelar ni tocar órdenes ajenas (se valida también en los repositorios). Su teléfono solo descarga sus órdenes, y si el administrador lo inactiva la sesión se cierra.
+- Base de datos local en versión 7 (rol y ficha de la cuenta, acceso del técnico, teléfono del cliente en la orden) y prueba de que una instalación de la v0.3.0 llega a la versión actual con sus datos.
 
 ## [0.3.0] - 2026-10-24
 

@@ -11,12 +11,13 @@ service cloud.firestore {
     // Usuarios: el id del documento es el correo y la contrasena solo viaja como hash BCrypt
     match /usuarios/{correo} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'claveHash', 'actualizadoEn'])
+      allow create, update: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'claveHash', 'rol', 'tecnicoId', 'actualizadoEn'])
         && request.resource.data.correo == correo
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() >= 7
         && request.resource.data.claveHash is string
         && request.resource.data.claveHash.matches('^[$]2a[$]10[$].{53}$')
+        && (!('rol' in request.resource.data) || request.resource.data.rol in ['ADMIN', 'TECNICO'])
         && request.resource.data.actualizadoEn is int;
       allow delete: if false;
     }
@@ -53,7 +54,7 @@ service cloud.firestore {
     // Tecnicos: el id es el UUID que genera el telefono. No se borran, se inactivan
     match /tecnicos/{id} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['nombre', 'dui', 'telefono', 'correo', 'especialidades', 'estado', 'ingresoEn', 'creadoPor', 'actualizadoEn'])
+      allow create, update: if request.resource.data.keys().hasOnly(['nombre', 'dui', 'telefono', 'correo', 'especialidades', 'estado', 'ingresoEn', 'creadoPor', 'accesoCorreo', 'actualizadoEn'])
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() > 0
         && request.resource.data.dui is string

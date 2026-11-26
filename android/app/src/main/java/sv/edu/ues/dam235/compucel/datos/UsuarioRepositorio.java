@@ -58,6 +58,73 @@ public class UsuarioRepositorio {
         });
     }
 
+    /** Dice si ninguna cuenta usa ese correo. Necesita internet para comprobarlo tambien en la nube. */
+    public void correoLibre(String correo, Resultado<Boolean> resultado) {
+        trabajo(resultado, () -> {
+            String id = Validaciones.normalizarCorreo(correo);
+            if (!conexion.hay()) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_CONEXION));
+                return;
+            }
+            try {
+                boolean libre = dao.buscar(id) == null
+                        && Espera.llamar((Resultado<UsuarioEntity> r) -> remoto.buscarUsuario(id, r)) == null;
+                resultado.exito(libre);
+            } catch (Exception e) {
+                resultado.error(e);
+            }
+        });
+    }
+
+    /**
+     * Crea la cuenta de un Tecnico (la hace el Administrador al dar de alta al tecnico). Se guarda en Room y se
+     * envia; el resultado dice si ya esta en la nube. Falla con CORREO_EXISTE si el correo ya tiene cuenta.
+     */
+    public void crearAccesoTecnico(String correo, String nombre, String clave, String tecnicoId, Resultado<Boolean> resultado) {
+        trabajo(resultado, () -> {
+            String id = Validaciones.normalizarCorreo(correo);
+            if (dao.buscar(id) != null) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.CORREO_EXISTE));
+                return;
+            }
+            UsuarioEntity usuario = new UsuarioEntity();
+            usuario.correo = id;
+            usuario.nombre = nombre.trim();
+            usuario.claveHash = ClaveSegura.hash(clave);
+            usuario.rol = Rol.TECNICO.name();
+            usuario.tecnicoId = tecnicoId;
+            resultado.exito(guardarYEnviar(usuario));
+        });
+    }
+
+    /**
+     * El Administrador define una contrasena nueva para un tecnico que la olvido. Necesita internet porque la
+     * cuenta puede no estar en este telefono. El tecnico la cambia luego desde Perfil.
+     */
+    public void restablecerClave(String correo, String nueva, Resultado<Boolean> resultado) {
+        trabajo(resultado, () -> {
+            String id = Validaciones.normalizarCorreo(correo);
+            if (!conexion.hay()) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_CONEXION));
+                return;
+            }
+            try {
+                UsuarioEntity usuario = Espera.llamar((Resultado<UsuarioEntity> r) -> remoto.buscarUsuario(id, r));
+                if (usuario == null) {
+                    usuario = dao.buscar(id);
+                }
+                if (usuario == null) {
+                    resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_CUENTA_LOCAL));
+                    return;
+                }
+                usuario.claveHash = ClaveSegura.hash(nueva);
+                resultado.exito(guardarYEnviar(usuario));
+            } catch (Exception e) {
+                resultado.error(e);
+            }
+        });
+    }
+
     public void iniciarSesion(String correo, String clave, Resultado<UsuarioEntity> resultado) {
         trabajo(resultado, () -> {
             String id = Validaciones.normalizarCorreo(correo);

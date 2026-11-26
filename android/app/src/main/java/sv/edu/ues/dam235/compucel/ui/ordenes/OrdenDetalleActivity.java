@@ -23,6 +23,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import java.util.List;
 
 import sv.edu.ues.dam235.compucel.R;
+import sv.edu.ues.dam235.compucel.datos.Actor;
 import sv.edu.ues.dam235.compucel.datos.OrdenRepositorio;
 import sv.edu.ues.dam235.compucel.datos.Proveedor;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
@@ -39,7 +40,8 @@ public class OrdenDetalleActivity extends AppCompatActivity {
     private OrdenEntity orden;
     private List<OrdenRepuestoEntity> lineas;
     private Menu menu;
-    private String usuario;
+    private Actor actor;
+    private String clienteObservado;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,7 +58,7 @@ public class OrdenDetalleActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         ordenes = Proveedor.ordenes(this);
-        usuario = Proveedor.sesion(this).correoActual();
+        actor = Proveedor.sesion(this).actor();
         String id = getIntent().getStringExtra(EXTRA_ID);
         ordenes.observar(id).observe(this, actual -> {
             if (actual == null) {
@@ -72,8 +74,13 @@ public class OrdenDetalleActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btCambiarEstado).setOnClickListener(v -> {
-            if (orden != null) {
-                HojasOrden.cambiarEstado(this, orden, unidades(), ordenes, usuario);
+            if (orden == null) {
+                return;
+            }
+            if (actor.esTecnico()) {
+                HojasOrden.avanzar(this, orden, ordenes, actor);
+            } else {
+                HojasOrden.cambiarEstado(this, orden, unidades(), ordenes, actor);
             }
         });
         findViewById(R.id.btAsignar).setOnClickListener(v -> {
@@ -83,7 +90,7 @@ public class OrdenDetalleActivity extends AppCompatActivity {
         });
         findViewById(R.id.btAgregarRepuesto).setOnClickListener(v -> {
             if (orden != null) {
-                HojasOrden.agregarRepuesto(this, orden, Proveedor.repuestos(this), ordenes, usuario);
+                HojasOrden.agregarRepuesto(this, orden, Proveedor.repuestos(this), ordenes, actor);
             }
         });
     }
@@ -133,10 +140,7 @@ public class OrdenDetalleActivity extends AppCompatActivity {
         findViewById(R.id.tvPendiente).setVisibility(
                 EstadoSync.PENDIENTE.equals(o.estadoSync) ? View.VISIBLE : View.GONE);
         dato(R.id.filaCliente, R.string.cliente, o.clienteNombre);
-        dato(R.id.filaTelefono, R.string.telefono_cliente, getString(R.string.sin_dato));
-        Proveedor.clientes(this).observar(o.clienteId).observe(this, c ->
-                dato(R.id.filaTelefono, R.string.telefono_cliente,
-                        c == null || c.telefono == null ? getString(R.string.sin_dato) : c.telefono));
+        mostrarTelefono(o);
         dato(R.id.filaCategoria, R.string.categoria, o.categoria);
         dato(R.id.filaDispositivo, R.string.campo_dispositivo, o.dispositivo);
         dato(R.id.filaFalla, R.string.falla, o.falla);
@@ -144,11 +148,22 @@ public class OrdenDetalleActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tvTecnico)).setText(o.tieneTecnico() ? o.tecnicoNombre
                 : getString(R.string.sin_asignar));
         boolean abierta = !estado.esFinal();
-        findViewById(R.id.btAsignar).setVisibility(abierta ? View.VISIBLE : View.GONE);
+        boolean tecnico = actor.esTecnico();
+        findViewById(R.id.btAsignar).setVisibility(abierta && !tecnico ? View.VISIBLE : View.GONE);
         ((com.google.android.material.button.MaterialButton) findViewById(R.id.btAsignar))
                 .setText(o.tieneTecnico() ? R.string.cambiar_tecnico : R.string.asignar_tecnico);
         findViewById(R.id.btAgregarRepuesto).setVisibility(abierta ? View.VISIBLE : View.GONE);
-        findViewById(R.id.barraAccion).setVisibility(abierta ? View.VISIBLE : View.GONE);
+        // El Tecnico tiene un solo boton contextual y nada cuando la orden ya termino (MIS-02)
+        boolean hayAccion = abierta;
+        if (tecnico) {
+            OrdenEntity.Estado siguiente = HojasOrden.siguiente(estado);
+            hayAccion = siguiente != null;
+            if (hayAccion) {
+                ((com.google.android.material.button.MaterialButton) findViewById(R.id.btCambiarEstado)).setText(
+                        siguiente == OrdenEntity.Estado.EN_PROGRESO ? R.string.iniciar_reparacion : R.string.marcar_completada);
+            }
+        }
+        findViewById(R.id.barraAccion).setVisibility(hayAccion ? View.VISIBLE : View.GONE);
         if (menu != null) {
             actualizarMenu(o);
         }
@@ -157,7 +172,26 @@ public class OrdenDetalleActivity extends AppCompatActivity {
     private void actualizarMenu(OrdenEntity o) {
         menu.findItem(R.id.menu_estado).setIcon(EstadoSync.PENDIENTE.equals(o.estadoSync)
                 ? R.drawable.ic_cloud_upload : R.drawable.ic_cloud_done);
-        menu.findItem(R.id.menu_editar).setVisible(!o.estadoActual().esFinal());
+        menu.findItem(R.id.menu_editar).setVisible(!o.estadoActual().esFinal() && !actor.esTecnico());
+    }
+
+    // Telefono guardado en la orden; las anteriores a ese dato lo buscan en el cliente. Tocarlo abre el marcador (MIS-02)
+    private void mostrarTelefono(OrdenEntity o) {
+        String telefono = o.clienteTelefono;
+        dato(R.id.filaTelefono, R.string.telefono_cliente, telefono);
+        View fila = findViewById(R.id.filaTelefono);
+        fila.setOnClickListener(telefono == null || telefono.isEmpty() ? null : v ->
+                startActivity(new Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + telefono))));
+        if ((telefono == null || telefono.isEmpty()) && !o.clienteId.equals(clienteObservado)) {
+            clienteObservado = o.clienteId;
+            Proveedor.clientes(this).observar(o.clienteId).observe(this, c -> {
+                if (c != null && c.telefono != null && !c.telefono.isEmpty()) {
+                    dato(R.id.filaTelefono, R.string.telefono_cliente, c.telefono);
+                    findViewById(R.id.filaTelefono).setOnClickListener(v -> startActivity(
+                            new Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + c.telefono))));
+                }
+            });
+        }
     }
 
     private void mostrarRepuestos(List<OrdenRepuestoEntity> lista) {

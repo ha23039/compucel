@@ -96,6 +96,9 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
             intent.putExtra(TecnicoFormActivity.EXTRA_ID, tecnico.id);
             startActivity(intent);
             return true;
+        } else if (item.getItemId() == R.id.menu_restablecer) {
+            pedirClaveNueva();
+            return true;
         } else if (item.getItemId() == R.id.menu_activo) {
             confirmarCambioDeActivo();
             return true;
@@ -124,6 +127,7 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
         dato(findViewById(R.id.filaDui), R.string.etiqueta_dui, t.dui);
         dato(findViewById(R.id.filaEspecialidades), R.string.etiqueta_especialidades, String.join(", ", t.listaEspecialidades()));
         dato(findViewById(R.id.filaAntiguedad), R.string.etiqueta_antiguedad, InsigniaTecnico.antiguedad(this, t));
+        dato(findViewById(R.id.filaAcceso), R.string.etiqueta_acceso, t.accesoCorreo == null ? getString(R.string.sin_acceso) : t.accesoCorreo);
         if (menu != null) {
             actualizarMenu(t);
         }
@@ -133,6 +137,51 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
         menu.findItem(R.id.menu_estado).setIcon(EstadoSync.PENDIENTE.equals(t.estadoSync)
                 ? R.drawable.ic_cloud_upload : R.drawable.ic_cloud_done);
         menu.findItem(R.id.menu_activo).setTitle(t.activo() ? R.string.inactivar : R.string.activar);
+        menu.findItem(R.id.menu_restablecer).setVisible(t.accesoCorreo != null);
+    }
+
+    // El administrador define una contrasena temporal nueva para un tecnico que la olvido
+    private void pedirClaveNueva() {
+        com.google.android.material.textfield.TextInputLayout til = new com.google.android.material.textfield.TextInputLayout(this);
+        til.setHint(getString(R.string.acceso_clave));
+        til.setEndIconMode(com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE);
+        com.google.android.material.textfield.TextInputEditText campo = new com.google.android.material.textfield.TextInputEditText(til.getContext());
+        campo.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        til.addView(campo);
+        int margen = (int) (24 * getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout contenedor = new android.widget.FrameLayout(this);
+        contenedor.setPadding(margen, margen / 2, margen, 0);
+        contenedor.addView(til);
+        androidx.appcompat.app.AlertDialog dialogo = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.restablecer_clave)
+                .setMessage(getString(R.string.restablecer_clave_mensaje, tecnico.accesoCorreo))
+                .setView(contenedor)
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.guardar, null)
+                .create();
+        dialogo.setOnShowListener(d -> dialogo.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String clave = campo.getText() == null ? "" : campo.getText().toString();
+            if (!sv.edu.ues.dam235.compucel.util.Validaciones.claveValida(clave)) {
+                til.setError(getString(R.string.error_clave));
+                return;
+            }
+            Proveedor.usuarios(this).restablecerClave(tecnico.accesoCorreo, clave, new Resultado<Boolean>() {
+                @Override
+                public void exito(Boolean sincronizado) {
+                    runOnUiThread(() -> {
+                        dialogo.dismiss();
+                        Toast.makeText(TecnicoDetalleActivity.this,
+                                sincronizado ? R.string.restablecer_clave_hecho : R.string.guardado_local, Toast.LENGTH_LONG).show();
+                    });
+                }
+
+                @Override
+                public void error(Exception e) {
+                    runOnUiThread(() -> til.setError(getString(R.string.error_acceso_sin_conexion)));
+                }
+            });
+        }));
+        dialogo.show();
     }
 
     private void dato(View fila, @StringRes int etiqueta, String valor) {

@@ -130,6 +130,14 @@ public class RemotoFalso implements RemotoDatos {
     }
 
     @Override
+    public void buscarTecnico(String id, Resultado<TecnicoEntity> resultado) {
+        if (responder(resultado)) {
+            Map<String, Object> datos = tecnicos.get(id);
+            resultado.exito(datos == null ? null : TecnicoEntity.fromMap(id, datos));
+        }
+    }
+
+    @Override
     public void guardarMovimiento(MovimientoEntity movimiento, Resultado<Void> resultado) {
         if (responder(resultado)) {
             movimientos.put(movimiento.id, movimiento.toMap());
@@ -162,6 +170,32 @@ public class RemotoFalso implements RemotoDatos {
             List<OrdenEntity> lista = new ArrayList<>();
             for (Map.Entry<String, Map<String, Object>> e : ordenes.entrySet()) {
                 lista.add(OrdenEntity.fromMap(e.getKey(), e.getValue()));
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void listarOrdenesDeTecnico(String tecnicoId, Resultado<List<OrdenEntity>> resultado) {
+        if (responder(resultado)) {
+            List<OrdenEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : ordenes.entrySet()) {
+                if (tecnicoId.equals(e.getValue().get("tecnicoId"))) {
+                    lista.add(OrdenEntity.fromMap(e.getKey(), e.getValue()));
+                }
+            }
+            resultado.exito(lista);
+        }
+    }
+
+    @Override
+    public void listarLineasDeOrdenes(List<String> ordenIds, Resultado<List<OrdenRepuestoEntity>> resultado) {
+        if (responder(resultado)) {
+            List<OrdenRepuestoEntity> lista = new ArrayList<>();
+            for (Map.Entry<String, Map<String, Object>> e : lineasOrden.entrySet()) {
+                if (ordenIds.contains(e.getValue().get("ordenId"))) {
+                    lista.add(OrdenRepuestoEntity.fromMap(e.getKey(), e.getValue()));
+                }
             }
             resultado.exito(lista);
         }

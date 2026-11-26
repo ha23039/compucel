@@ -12,7 +12,7 @@ import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
 @Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
-        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 6, exportSchema = false)
+        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 7, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -88,12 +88,23 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 7: roles (cuenta con rol y ficha de tecnico), acceso del tecnico y telefono del cliente en la orden. */
+    static final Migration MIGRACION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `usuarios` ADD COLUMN `rol` TEXT NOT NULL DEFAULT 'ADMIN'");
+            db.execSQL("ALTER TABLE `usuarios` ADD COLUMN `tecnicoId` TEXT");
+            db.execSQL("ALTER TABLE `tecnicos` ADD COLUMN `accesoCorreo` TEXT");
+            db.execSQL("ALTER TABLE `ordenes` ADD COLUMN `clienteTelefono` TEXT");
+        }
+    };
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7).build();
                 }
             }
         }

@@ -42,3 +42,15 @@ El inicio de sesión revisa primero la base local. Si el usuario ya entró algun
 ## Mapa
 
 La pantalla "Ubicación del taller" usa Google Maps (`SupportMapFragment`) con un marcador de CompuCel y el menú para cambiar el tipo de mapa. La clave de Maps está restringida a nuestro paquete y a la huella SHA-1 de cada equipo de desarrollo.
+
+## Roles
+
+Hay dos roles, **Administrador** y **Técnico** (matriz de permisos en el PRD, sección 2.2). La cuenta guarda su `rol` y, si es técnico, el `tecnicoId` de su ficha; las cuentas anteriores a los roles son Administrador. La sesión abierta recuerda ambos datos y la barra de navegación cambia según el rol: el Técnico solo ve Mis órdenes, Repuestos (solo lectura) y Cuenta.
+
+- El registro público crea Administradores. Un técnico entra con la cuenta que le crea el Administrador en la sección "Acceso a la app" del alta (necesita internet para comprobar que el correo esté libre). La contraseña temporal se cambia desde Cuenta, o el Administrador la restablece.
+- Los permisos viven en `Permisos` y los repositorios los comprueban: el Técnico solo inicia o completa y agrega repuestos en las órdenes asignadas a él; cancelar es del Administrador.
+- El teléfono del Técnico solo descarga sus órdenes (consulta por `tecnicoId`) y la copia local de una orden que le quitan se elimina del teléfono. Para ver el teléfono del cliente sin bajar la lista de clientes, la orden guarda ese dato al crearse.
+- Si el Administrador inactiva al técnico, su teléfono se entera al abrir la app (consulta su propia ficha) y cierra la sesión.
+
+Limitación conocida: la app todavía no usa Firebase Authentication, así que las reglas de Firestore no pueden distinguir quién escribe. Los permisos se aplican en la app y en los repositorios, pero no en la nube. En la fase 2 la API REST con JWT los hará cumplir en el servidor.
+

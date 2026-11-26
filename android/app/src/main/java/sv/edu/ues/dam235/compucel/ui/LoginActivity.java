@@ -119,7 +119,7 @@ public class LoginActivity extends AppCompatActivity {
                     } else {
                         sesion.olvidar();
                     }
-                    sesion.abrir(usuario.correo, usuario.nombre);
+                    sesion.abrir(usuario.correo, usuario.nombre, usuario.rolActual(), usuario.tecnicoId);
                     startActivity(new Intent(LoginActivity.this, MainActivity.class));
                     finish();
                 });

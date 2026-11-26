@@ -4,7 +4,7 @@ package sv.edu.ues.dam235.compucel.datos;
 public class ErrorNegocio extends Exception {
 
     public enum Tipo { SIN_CONEXION, CORREO_EXISTE, CREDENCIALES, SIN_CUENTA_LOCAL, CODIGO_EXISTE, DUI_EXISTE, STOCK_INSUFICIENTE,
-        ORDEN_FINAL, TRANSICION_INVALIDA, SIN_TECNICO, TECNICO_NO_ELEGIBLE }
+        ORDEN_FINAL, TRANSICION_INVALIDA, SIN_TECNICO, TECNICO_NO_ELEGIBLE, SIN_PERMISO }
 
     private final Tipo tipo;
 

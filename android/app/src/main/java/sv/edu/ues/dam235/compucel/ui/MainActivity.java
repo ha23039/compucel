@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Toast;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -52,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
     private int pendientesMovimientos;
     private int pendientesOrdenes;
     private ConnectivityManager.NetworkCallback callbackRed;
+    private boolean esTecnico;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,12 +70,25 @@ public class MainActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         navegacion = findViewById(R.id.navegacion);
+        esTecnico = Proveedor.sesion(this).esTecnico();
+        if (esTecnico) {
+            // PRD 6.7: el Tecnico tiene una interfaz reducida (Mis ordenes, Repuestos y Cuenta)
+            navegacion.getMenu().clear();
+            navegacion.inflateMenu(R.menu.menu_navegacion_tecnico);
+        }
         navegacion.setOnItemSelectedListener(item -> {
             mostrar(item.getItemId());
             return true;
         });
         if (savedInstanceState == null) {
-            mostrar(R.id.nav_inicio);
+            if (esTecnico) {
+                navegacion.setSelectedItemId(R.id.nav_ordenes);
+            } else {
+                mostrar(R.id.nav_inicio);
+            }
+        }
+        if (esTecnico) {
+            vigilarCuentaDeTecnico();
         }
 
         // Total de cambios pendientes (perfil + clientes + repuestos + tecnicos) para la barra y la pantalla de inicio
@@ -110,6 +125,42 @@ public class MainActivity extends AppCompatActivity {
         pendientes.observe(this, n -> actualizarIconoSync());
         hayRed.observe(this, conectado -> actualizarIconoSync());
         escucharRed();
+    }
+
+    // Si el administrador inactiva al tecnico, su sesion se cierra al enterarse (en la nube o ya en el telefono)
+    private void vigilarCuentaDeTecnico() {
+        String tecnicoId = Proveedor.sesion(this).tecnicoIdActual();
+        if (tecnicoId == null) {
+            return;
+        }
+        Proveedor.tecnicos(this).observar(tecnicoId).observe(this, tecnico -> {
+            if (tecnico != null && !tecnico.activo()) {
+                Proveedor.sesion(this).cerrar();
+                Toast.makeText(this, R.string.cuenta_inactivada, Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(this, LoginActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
+        });
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (esTecnico && Red.hayInternet(this)) {
+            String tecnicoId = Proveedor.sesion(this).tecnicoIdActual();
+            if (tecnicoId != null) {
+                Proveedor.tecnicos(this).refrescarPropio(tecnicoId, new sv.edu.ues.dam235.compucel.datos.Resultado<Boolean>() {
+                    @Override
+                    public void exito(Boolean valor) {
+                    }
+
+                    @Override
+                    public void error(Exception e) {
+                    }
+                });
+            }
+        }
     }
 
     @Override
@@ -215,16 +266,16 @@ public class MainActivity extends AppCompatActivity {
         Fragment fragment;
         if (destino == R.id.nav_ordenes) {
             fragment = new OrdenesFragment();
-            toolbar.setTitle(R.string.ordenes);
+            toolbar.setTitle(esTecnico ? R.string.nav_mis_ordenes : R.string.ordenes);
         } else if (destino == R.id.nav_clientes) {
             fragment = new ClientesFragment();
             toolbar.setTitle(R.string.clientes);
         } else if (destino == R.id.nav_inventario) {
             fragment = new RepuestosFragment();
-            toolbar.setTitle(R.string.inventario);
+            toolbar.setTitle(esTecnico ? R.string.repuestos : R.string.inventario);
         } else if (destino == R.id.nav_mas) {
             fragment = new MasFragment();
-            toolbar.setTitle(R.string.nav_mas);
+            toolbar.setTitle(esTecnico ? R.string.cuenta : R.string.nav_mas);
         } else {
             fragment = new InicioFragment();
             toolbar.setTitle(R.string.app_name);

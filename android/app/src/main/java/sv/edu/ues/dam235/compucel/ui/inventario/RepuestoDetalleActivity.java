@@ -148,6 +148,9 @@ public class RepuestoDetalleActivity extends AppCompatActivity {
     }
 
     private void actualizarMenu(RepuestoEntity r) {
+        boolean soloLectura = Proveedor.sesion(this).esTecnico();
+        menu.findItem(R.id.menu_editar).setVisible(!soloLectura);
+        menu.findItem(R.id.menu_eliminar).setVisible(!soloLectura);
         menu.findItem(R.id.menu_estado).setIcon(EstadoSync.PENDIENTE.equals(r.estadoSync)
                 ? R.drawable.ic_cloud_upload : R.drawable.ic_cloud_done);
     }

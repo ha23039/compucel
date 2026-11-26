@@ -13,6 +13,11 @@
         android:title="@string/editar"
         app:showAsAction="always" />
     <item
+        android:id="@+id/menu_restablecer"
+        android:title="@string/restablecer_clave"
+        android:visible="false"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menu_activo"
         android:title="@string/inactivar"
         app:showAsAction="never" />

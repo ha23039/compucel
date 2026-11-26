@@ -5,6 +5,9 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import sv.edu.ues.dam235.compucel.datos.Actor;
+import sv.edu.ues.dam235.compucel.datos.Rol;
+
 /**
  * Datos de sesion guardados con SharedPreferences.
  * - "Recordarme": correo y contrasena (cifrada con CifradoLocal) para rellenar el inicio de sesion.
@@ -17,6 +20,8 @@ public class Sesion {
     private static final String RECORDAR_CLAVE = "recordar_clave";
     private static final String ACTIVA_CORREO = "activa_correo";
     private static final String ACTIVA_NOMBRE = "activa_nombre";
+    private static final String ACTIVA_ROL = "activa_rol";
+    private static final String ACTIVA_TECNICO = "activa_tecnico";
     private static final String ULTIMA_SINCRONIZACION = "ultima_sincronizacion";
     private static final String TEMA = "tema";
 
@@ -50,8 +55,32 @@ public class Sesion {
         preferencias.edit().remove(RECORDAR_CORREO).remove(RECORDAR_CLAVE).apply();
     }
 
+    /** Abre la sesion de un Administrador. */
     public void abrir(String correo, String nombre) {
-        preferencias.edit().putString(ACTIVA_CORREO, correo).putString(ACTIVA_NOMBRE, nombre).apply();
+        abrir(correo, nombre, Rol.ADMIN, null);
+    }
+
+    public void abrir(String correo, String nombre, Rol rol, String tecnicoId) {
+        preferencias.edit().putString(ACTIVA_CORREO, correo).putString(ACTIVA_NOMBRE, nombre)
+                .putString(ACTIVA_ROL, rol.name()).putString(ACTIVA_TECNICO, tecnicoId).apply();
+    }
+
+    /** Las sesiones abiertas antes de los roles no guardan rol: son Administrador. */
+    public Rol rolActual() {
+        return Rol.desde(preferencias.getString(ACTIVA_ROL, null));
+    }
+
+    public boolean esTecnico() {
+        return rolActual() == Rol.TECNICO;
+    }
+
+    public String tecnicoIdActual() {
+        return preferencias.getString(ACTIVA_TECNICO, null);
+    }
+
+    /** Quien esta dentro de la app, con su rol, para las operaciones que dependen de permisos. */
+    public Actor actor() {
+        return esTecnico() ? Actor.tecnico(correoActual(), tecnicoIdActual()) : Actor.admin(correoActual());
     }
 
     public boolean abierta() {
@@ -71,7 +100,7 @@ public class Sesion {
     }
 
     public void cerrar() {
-        preferencias.edit().remove(ACTIVA_CORREO).remove(ACTIVA_NOMBRE).apply();
+        preferencias.edit().remove(ACTIVA_CORREO).remove(ACTIVA_NOMBRE).remove(ACTIVA_ROL).remove(ACTIVA_TECNICO).apply();
     }
 
     public void guardarUltimaSincronizacion(long momento) {

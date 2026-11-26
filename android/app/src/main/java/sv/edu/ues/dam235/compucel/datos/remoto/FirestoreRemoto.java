@@ -4,10 +4,12 @@ import androidx.annotation.NonNull;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 import com.google.firebase.firestore.MemoryCacheSettings;
+import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.Source;
@@ -185,6 +187,76 @@ public class FirestoreRemoto implements RemotoDatos {
                         }
                     }
                 });
+    }
+
+    @Override
+    public void buscarTecnico(String id, Resultado<TecnicoEntity> resultado) {
+        db.collection(TECNICOS).document(id).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                        if (task.isSuccessful()) {
+                            DocumentSnapshot documento = task.getResult();
+                            if (documento.exists() && documento.getData() != null) {
+                                resultado.exito(TecnicoEntity.fromMap(documento.getId(), documento.getData()));
+                            } else {
+                                resultado.exito(null);
+                            }
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void listarOrdenesDeTecnico(String tecnicoId, Resultado<List<OrdenEntity>> resultado) {
+        db.collection(ORDENES).whereEqualTo("tecnicoId", tecnicoId).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<OrdenEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(OrdenEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void listarLineasDeOrdenes(List<String> ordenIds, Resultado<List<OrdenRepuestoEntity>> resultado) {
+        if (ordenIds.isEmpty()) {
+            resultado.exito(new ArrayList<>());
+            return;
+        }
+        // "in" admite pocos valores por consulta: se pide por grupos y se juntan las respuestas
+        List<Task<QuerySnapshot>> consultas = new ArrayList<>();
+        for (int i = 0; i < ordenIds.size(); i += 10) {
+            List<String> grupo = ordenIds.subList(i, Math.min(i + 10, ordenIds.size()));
+            Query consulta = db.collection(ORDENES_REPUESTOS).whereIn("ordenId", grupo);
+            consultas.add(consulta.get(Source.SERVER));
+        }
+        Tasks.whenAllComplete(consultas).addOnCompleteListener(new OnCompleteListener<List<Task<?>>>() {
+            @Override
+            public void onComplete(@NonNull Task<List<Task<?>>> todas) {
+                List<OrdenRepuestoEntity> lista = new ArrayList<>();
+                for (Task<QuerySnapshot> consulta : consultas) {
+                    if (!consulta.isSuccessful()) {
+                        resultado.error(consulta.getException());
+                        return;
+                    }
+                    for (QueryDocumentSnapshot documento : consulta.getResult()) {
+                        lista.add(OrdenRepuestoEntity.fromMap(documento.getId(), documento.getData()));
+                    }
+                }
+                resultado.exito(lista);
+            }
+        });
     }
 
     @Override

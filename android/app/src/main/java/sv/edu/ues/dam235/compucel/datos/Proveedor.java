@@ -47,6 +47,10 @@ public final class Proveedor {
         return new TecnicoRepositorio(AppDatabase.obtener(app).tecnicoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static AccesoTecnico accesoTecnico(Context context) {
+        return new AccesoTecnico(usuarios(context), tecnicos(context));
+    }
+
     public static MovimientoRepositorio movimientos(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);

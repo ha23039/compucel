@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Roles -->
+    <string name="rol_admin">Administrador</string>
+    <string name="rol_tecnico">Técnico</string>
+    <string name="campo_rol">Rol</string>
+    <string name="error_sin_permiso">Tu rol no permite hacer esto</string>
+    <string name="cuenta_inactivada">Tu cuenta de técnico fue inactivada. Habla con el administrador.</string>
+
+    <!-- Barra de navegacion del Tecnico -->
+    <string name="nav_mis_ordenes">Mis órdenes</string>
+    <string name="nav_repuestos">Repuestos</string>
+    <string name="nav_cuenta">Cuenta</string>
+    <string name="repuestos">Repuestos</string>
+    <string name="cuenta">Cuenta</string>
+
+    <!-- MIS-01 Mis ordenes -->
+    <string name="saludo_tecnico">Hola, %s</string>
+    <string name="mis_ordenes_resumen">Tus reparaciones de hoy</string>
+    <string name="sin_ordenes_tecnico">No tienes órdenes asignadas por ahora</string>
+    <string name="sin_ordenes_tecnico_detalle">Cuando el administrador te asigne una orden aparecerá aquí</string>
+    <string name="buscar_mis_ordenes">Buscar por folio, cliente o dispositivo</string>
+
+    <!-- MIS-02 Detalle de la orden asignada -->
+    <string name="iniciar_reparacion">Iniciar reparación</string>
+    <string name="marcar_completada">Marcar como completada</string>
+    <string name="completar_orden_titulo">¿Marcar como completada?</string>
+    <string name="completar_orden_mensaje">La orden %1$s quedará cerrada y ya no se podrá modificar.</string>
+    <string name="completar_orden_confirmar">Marcar completada</string>
+
+    <!-- TEC-03 Acceso a la app -->
+    <string name="acceso_titulo">ACCESO A LA APP</string>
+    <string name="acceso_ayuda">Opcional. El técnico entra con este correo y esta contraseña temporal, y la cambia desde Cuenta.</string>
+    <string name="acceso_correo">Correo de acceso</string>
+    <string name="acceso_clave">Contraseña temporal</string>
+    <string name="error_acceso_incompleto">Completa el correo y la contraseña del acceso, o deja ambos vacíos</string>
+    <string name="error_acceso_sin_conexion">Para crear el acceso necesitas conexión a internet</string>
+    <string name="acceso_creado">Técnico y acceso guardados</string>
+    <string name="acceso_creado_local">Guardado en el teléfono. El acceso se enviará al sincronizar</string>
+    <string name="etiqueta_acceso">Acceso a la app</string>
+    <string name="sin_acceso">Todavía no tiene acceso a la app</string>
+
+    <!-- Restablecer contrasena de un tecnico -->
+    <string name="restablecer_clave">Restablecer contraseña</string>
+    <string name="restablecer_clave_mensaje">Escribe una contraseña temporal nueva para %s. Necesitas conexión a internet.</string>
+    <string name="restablecer_clave_hecho">Contraseña restablecida</string>
+</resources>

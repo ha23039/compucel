@@ -110,8 +110,12 @@ public class RepuestosFragment extends Fragment {
             marcarChips();
             cargarLista();
         });
-        view.findViewById(R.id.fabAgregar).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), RepuestoFormActivity.class)));
+        View fab = view.findViewById(R.id.fabAgregar);
+        if (Proveedor.sesion(requireContext()).esTecnico()) {
+            fab.setVisibility(View.GONE); // MIS-03: el Tecnico solo consulta
+        } else {
+            fab.setOnClickListener(v -> startActivity(new Intent(requireContext(), RepuestoFormActivity.class)));
+        }
 
         TextView tvBanner = view.findViewById(R.id.tvBannerStock);
         View banner = view.findViewById(R.id.bannerStock);

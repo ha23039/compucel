@@ -77,6 +77,7 @@ public class PerfilActivity extends AppCompatActivity {
         fila(findViewById(R.id.filaCambiarClave), R.drawable.ic_lock, R.string.cambiar_clave, R.string.cambiar_clave_detalle,
                 v -> pedirClave());
         dato(findViewById(R.id.filaCorreo), R.string.campo_correo, sesion.correoActual());
+        dato(findViewById(R.id.filaRol), R.string.campo_rol, getString(sesion.esTecnico() ? R.string.rol_tecnico : R.string.rol_admin));
         dato(findViewById(R.id.filaVersion), R.string.version_app, version());
         mostrarDatos();
         configurarTema();

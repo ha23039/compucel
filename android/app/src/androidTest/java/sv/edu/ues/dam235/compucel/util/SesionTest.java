@@ -92,4 +92,29 @@ public class SesionTest {
         assertEquals("Taller2026", cifrado.descifrar(guardado));
         assertNull(cifrado.descifrar("no-es-un-cifrado"));
     }
+
+    @Test
+    public void sesionGuardaRolYFichaDelTecnico() {
+        Sesion s = new Sesion(ctx);
+        s.abrir("luis@compucel.test", "Luis Mena", sv.edu.ues.dam235.compucel.datos.Rol.TECNICO, "tec-luis");
+        assertTrue(s.esTecnico());
+        assertEquals("tec-luis", s.tecnicoIdActual());
+        assertTrue(s.actor().esTecnico());
+        assertEquals("tec-luis", s.actor().tecnicoId);
+        assertEquals("luis@compucel.test", s.actor().correo);
+        s.cerrar();
+        assertFalse(s.esTecnico());
+        assertNull(s.tecnicoIdActual());
+    }
+
+    @Test
+    public void sesionSinRolEsAdministrador() {
+        Sesion s = new Sesion(ctx);
+        s.abrir("a@b.co", "Erick Hernandez");
+        assertFalse(s.esTecnico());
+        assertTrue(s.actor().esAdmin());
+        // Una sesion abierta antes de los roles no tiene el dato guardado
+        ctx.getSharedPreferences("compucel_sesion", Context.MODE_PRIVATE).edit().remove("activa_rol").commit();
+        assertTrue(new Sesion(ctx).actor().esAdmin());
+    }
 }

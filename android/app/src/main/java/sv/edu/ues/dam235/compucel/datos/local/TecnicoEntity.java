@@ -32,6 +32,8 @@ public class TecnicoEntity {
     public String estado = Estado.DISPONIBLE.name();
     public long ingresoEn;
     public String creadoPor;
+    /** Correo de la cuenta con la que el tecnico entra a la app; null si todavia no tiene acceso. */
+    public String accesoCorreo;
     public String estadoSync;
     public long actualizadoEn;
 
@@ -90,6 +92,7 @@ public class TecnicoEntity {
         datos.put("estado", estado);
         datos.put("ingresoEn", ingresoEn);
         datos.put("creadoPor", creadoPor);
+        datos.put("accesoCorreo", accesoCorreo);
         datos.put("actualizadoEn", actualizadoEn);
         return datos;
     }
@@ -107,6 +110,7 @@ public class TecnicoEntity {
         Object ingreso = datos.get("ingresoEn");
         t.ingresoEn = ingreso instanceof Number ? ((Number) ingreso).longValue() : 0L;
         t.creadoPor = (String) datos.get("creadoPor");
+        t.accesoCorreo = (String) datos.get("accesoCorreo");
         Object fecha = datos.get("actualizadoEn");
         t.actualizadoEn = fecha instanceof Number ? ((Number) fecha).longValue() : 0L;
         t.estadoSync = EstadoSync.SINCRONIZADO;

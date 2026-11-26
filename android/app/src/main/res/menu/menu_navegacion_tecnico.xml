@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra inferior del Tecnico (PRD 6.7): Mis ordenes, Repuestos (solo lectura) y Cuenta -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_ordenes"
+        android:icon="@drawable/ic_orders"
+        android:title="@string/nav_mis_ordenes" />
+    <item
+        android:id="@+id/nav_inventario"
+        android:icon="@drawable/ic_inventory"
+        android:title="@string/nav_repuestos" />
+    <item
+        android:id="@+id/nav_mas"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_cuenta" />
+</menu>

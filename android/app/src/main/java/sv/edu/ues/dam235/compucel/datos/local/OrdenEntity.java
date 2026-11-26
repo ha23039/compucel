@@ -61,6 +61,8 @@ public class OrdenEntity {
     public int numero;
     public String clienteId;
     public String clienteNombre;
+    /** Telefono del cliente al crear la orden: el tecnico lo usa para llamar sin ver la lista de clientes. */
+    public String clienteTelefono;
     /** Celular, Tablet, Laptop u Otro: la misma lista que las especialidades. */
     public String categoria;
     public String dispositivo;
@@ -128,6 +130,7 @@ public class OrdenEntity {
         datos.put("numero", numero);
         datos.put("clienteId", clienteId);
         datos.put("clienteNombre", clienteNombre);
+        datos.put("clienteTelefono", clienteTelefono);
         datos.put("categoria", categoria);
         datos.put("dispositivo", dispositivo);
         datos.put("falla", falla);
@@ -149,6 +152,7 @@ public class OrdenEntity {
         o.numero = entero(datos.get("numero"));
         o.clienteId = (String) datos.get("clienteId");
         o.clienteNombre = (String) datos.get("clienteNombre");
+        o.clienteTelefono = (String) datos.get("clienteTelefono");
         o.categoria = (String) datos.get("categoria");
         o.dispositivo = (String) datos.get("dispositivo");
         o.falla = (String) datos.get("falla");

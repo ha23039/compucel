@@ -86,6 +86,30 @@ public class TecnicoRepositorio {
         });
     }
 
+    /**
+     * El tecnico trae solo su propia ficha (para enterarse de que lo inactivaron) sin bajar la lista del resto.
+     * Una ficha con cambios pendientes en este telefono no se pisa.
+     */
+    public void refrescarPropio(String id, Resultado<Boolean> resultado) {
+        trabajo(resultado, () -> {
+            if (!conexion.hay()) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_CONEXION));
+                return;
+            }
+            try {
+                TecnicoEntity nube = Espera.llamar((Resultado<TecnicoEntity> r) -> remoto.buscarTecnico(id, r));
+                TecnicoEntity local = dao.buscar(id);
+                boolean cambio = nube != null && (local == null || EstadoSync.SINCRONIZADO.equals(local.estadoSync));
+                if (cambio) {
+                    dao.guardar(nube);
+                }
+                resultado.exito(cambio);
+            } catch (Exception e) {
+                resultado.error(e);
+            }
+        });
+    }
+
     /** estado null muestra todos los tecnicos. */
     public LiveData<List<TecnicoEntity>> lista(String texto, TecnicoEntity.Estado estado) {
         return dao.observarLista(texto == null ? "" : texto.trim(), estado == null ? "" : estado.name());

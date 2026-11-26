@@ -2,7 +2,10 @@ package sv.edu.ues.dam235.compucel.datos;
 
 import androidx.lifecycle.LiveData;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeoutException;
 
@@ -69,6 +72,7 @@ public class OrdenRepositorio {
                 return;
             }
             datos.clienteNombre = cliente.nombre;
+            datos.clienteTelefono = cliente.telefono;
             datos.numero = dao.ultimoNumero() + 1;
             datos.folio = OrdenEntity.formatoFolio(datos.numero);
             datos.estado = OrdenEntity.Estado.PENDIENTE.name();
@@ -105,6 +109,11 @@ public class OrdenRepositorio {
                 }
                 orden.clienteId = cliente.id;
                 orden.clienteNombre = cliente.nombre;
+                orden.clienteTelefono = cliente.telefono;
+            } else if (orden.clienteTelefono == null) {
+                // Ordenes creadas antes de guardar el telefono: se completa al editarlas
+                ClienteEntity cliente = clienteDao.buscar(orden.clienteId);
+                orden.clienteTelefono = cliente == null ? null : cliente.telefono;
             }
             orden.categoria = cambios.categoria;
             orden.dispositivo = cambios.dispositivo;
@@ -152,12 +161,17 @@ public class OrdenRepositorio {
     /**
      * ORD-05: cambia el estado respetando las transiciones. Para pasar a En progreso la orden necesita tecnico.
      * Al cancelar, los repuestos usados vuelven al inventario. El resultado dice si todo llego a la nube.
+     * El Tecnico solo inicia y completa sus propias ordenes (SIN_PERMISO en cualquier otro caso).
      */
-    public void cambiarEstado(String ordenId, OrdenEntity.Estado destino, String usuario, Resultado<Boolean> resultado) {
+    public void cambiarEstado(String ordenId, OrdenEntity.Estado destino, Actor actor, Resultado<Boolean> resultado) {
         trabajo(resultado, () -> {
             OrdenEntity orden = dao.buscar(ordenId);
             if (orden == null) {
                 resultado.error(new IllegalStateException("La orden ya no existe"));
+                return;
+            }
+            if (!Permisos.puedeCambiarEstado(actor, orden, destino)) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_PERMISO));
                 return;
             }
             OrdenEntity.Estado actual = orden.estadoActual();
@@ -183,7 +197,7 @@ public class OrdenRepositorio {
                 resultado.exito(enviarSinEsperarMas(orden));
                 return;
             }
-            List<MovimientoEntity> entradas = dao.cancelar(orden, usuario);
+            List<MovimientoEntity> entradas = dao.cancelar(orden, actor.correo);
             boolean todo = enviarSinEsperarMas(orden);
             for (MovimientoEntity entrada : entradas) {
                 todo &= enviarMovimientoYRepuesto(entrada);
@@ -194,8 +208,9 @@ public class OrdenRepositorio {
 
     /**
      * ORD-07: usa un repuesto en la orden y descuenta el stock. Falla con STOCK_INSUFICIENTE si no alcanza.
+     * El Tecnico solo lo hace en sus propias ordenes (Q-05).
      */
-    public void agregarRepuesto(String ordenId, String repuestoId, int cantidad, String usuario, Resultado<Boolean> resultado) {
+    public void agregarRepuesto(String ordenId, String repuestoId, int cantidad, Actor actor, Resultado<Boolean> resultado) {
         trabajo(resultado, () -> {
             if (cantidad <= 0) {
                 resultado.error(new IllegalArgumentException("La cantidad debe ser mayor que cero"));
@@ -207,13 +222,17 @@ public class OrdenRepositorio {
                 resultado.error(new IllegalStateException("La orden o el repuesto ya no existen"));
                 return;
             }
+            if (!Permisos.puedeAgregarRepuesto(actor, orden)) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_PERMISO));
+                return;
+            }
             if (orden.estadoActual().esFinal()) {
                 resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.ORDEN_FINAL));
                 return;
             }
             OrdenRepuestoEntity linea = OrdenRepuestoEntity.nueva(orden.id, repuesto, cantidad);
             MovimientoEntity salida = MovimientoEntity.nuevo(repuesto.id, MovimientoEntity.Tipo.SALIDA_ORDEN,
-                    cantidad, orden.folio, usuario);
+                    cantidad, orden.folio, actor.correo);
             if (!dao.agregarRepuesto(linea, salida)) {
                 resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.STOCK_INSUFICIENTE));
                 return;
@@ -232,23 +251,10 @@ public class OrdenRepositorio {
                 return;
             }
             try {
-                int nuevos = 0;
                 List<OrdenEntity> nube = Espera.llamar((Resultado<List<OrdenEntity>> r) -> remoto.listarOrdenes(r));
-                for (OrdenEntity deLaNube : nube) {
-                    OrdenEntity local = dao.buscar(deLaNube.id);
-                    if (local == null) {
-                        dao.guardar(deLaNube);
-                        nuevos++;
-                    } else if (!EstadoSync.PENDIENTE.equals(local.estadoSync) && deLaNube.actualizadoEn > local.actualizadoEn) {
-                        dao.guardar(deLaNube);
-                    }
-                }
+                int nuevos = integrar(nube);
                 List<OrdenRepuestoEntity> lineas = Espera.llamar((Resultado<List<OrdenRepuestoEntity>> r) -> remoto.listarLineasOrden(r));
-                for (OrdenRepuestoEntity linea : lineas) {
-                    if (dao.buscarLinea(linea.id) == null) {
-                        dao.insertarLinea(linea);
-                    }
-                }
+                integrarLineas(lineas);
                 resultado.exito(nuevos);
             } catch (Exception e) {
                 resultado.error(e);
@@ -256,9 +262,85 @@ public class OrdenRepositorio {
         });
     }
 
+    /**
+     * MIS-01: igual que refrescarDesdeNube pero solo con las ordenes asignadas al tecnico y sus repuestos,
+     * para que su telefono no baje las ordenes de los demas.
+     */
+    public void refrescarDeTecnico(String tecnicoId, Resultado<Integer> resultado) {
+        trabajo(resultado, () -> {
+            if (!conexion.hay()) {
+                resultado.error(new ErrorNegocio(ErrorNegocio.Tipo.SIN_CONEXION));
+                return;
+            }
+            try {
+                List<OrdenEntity> nube = Espera.llamar((Resultado<List<OrdenEntity>> r) -> remoto.listarOrdenesDeTecnico(tecnicoId, r));
+                int nuevos = integrar(nube);
+                List<String> ids = new ArrayList<>();
+                for (OrdenEntity o : nube) {
+                    ids.add(o.id);
+                }
+                List<OrdenRepuestoEntity> lineas = Espera.llamar((Resultado<List<OrdenRepuestoEntity>> r) -> remoto.listarLineasDeOrdenes(ids, r));
+                integrarLineas(lineas);
+                soltarReasignadas(tecnicoId, new HashSet<>(ids));
+                resultado.exito(nuevos);
+            } catch (Exception e) {
+                resultado.error(e);
+            }
+        });
+    }
+
+    // Guarda las ordenes nuevas y las mas recientes sin pisar lo que tiene cambios pendientes; devuelve cuantas son nuevas
+    private int integrar(List<OrdenEntity> nube) {
+        int nuevos = 0;
+        for (OrdenEntity deLaNube : nube) {
+            OrdenEntity local = dao.buscar(deLaNube.id);
+            if (local == null) {
+                dao.guardar(deLaNube);
+                nuevos++;
+            } else if (!EstadoSync.PENDIENTE.equals(local.estadoSync) && deLaNube.actualizadoEn > local.actualizadoEn) {
+                dao.guardar(deLaNube);
+            }
+        }
+        return nuevos;
+    }
+
+    // Una orden que el administrador quito o reasigno deja de ser del tecnico: sale de su telefono (la nube la conserva)
+    private void soltarReasignadas(String tecnicoId, Set<String> enLaNube) {
+        for (OrdenEntity local : dao.sincronizadasDeTecnico(tecnicoId)) {
+            if (enLaNube.contains(local.id)) {
+                continue;
+            }
+            boolean lineasPendientes = false;
+            for (OrdenRepuestoEntity linea : dao.lineasDe(local.id)) {
+                lineasPendientes |= EstadoSync.PENDIENTE.equals(linea.estadoSync);
+            }
+            if (!lineasPendientes) {
+                dao.quitarLineas(local.id);
+                dao.quitar(local.id);
+            }
+        }
+    }
+
+    private void integrarLineas(List<OrdenRepuestoEntity> lineas) {
+        for (OrdenRepuestoEntity linea : lineas) {
+            if (dao.buscarLinea(linea.id) == null) {
+                dao.insertarLinea(linea);
+            }
+        }
+    }
+
     /** estado null muestra todas; sinAsignar deja solo las abiertas sin tecnico (ORD-01). */
     public LiveData<List<OrdenEntity>> lista(String texto, OrdenEntity.Estado estado, boolean sinAsignar) {
         return dao.observarLista(texto == null ? "" : texto.trim(), estado == null ? "" : estado.name(), sinAsignar);
+    }
+
+    /** MIS-01: ordenes asignadas a un tecnico; estado null muestra todas. */
+    public LiveData<List<OrdenEntity>> listaDeTecnico(String tecnicoId, String texto, OrdenEntity.Estado estado) {
+        return dao.observarListaDeTecnico(tecnicoId, texto == null ? "" : texto.trim(), estado == null ? "" : estado.name());
+    }
+
+    public LiveData<Integer> cuantasDeTecnico(String tecnicoId, OrdenEntity.Estado estado) {
+        return dao.observarCuantasDeTecnico(tecnicoId, estado.name());
     }
 
     public LiveData<OrdenEntity> observar(String id) {

@@ -39,6 +39,9 @@ public interface RemotoDatos {
 
     void listarTecnicos(Resultado<List<TecnicoEntity>> resultado);
 
+    /** Devuelve null en exito si el tecnico no existe. Un tecnico solo consulta su propia ficha. */
+    void buscarTecnico(String id, Resultado<TecnicoEntity> resultado);
+
     /** El historial de movimientos solo se crea: un reenvio del mismo movimiento no lo cambia. */
     void guardarMovimiento(MovimientoEntity movimiento, Resultado<Void> resultado);
 
@@ -49,8 +52,14 @@ public interface RemotoDatos {
 
     void listarOrdenes(Resultado<List<OrdenEntity>> resultado);
 
+    /** Solo las ordenes asignadas a un tecnico: su telefono no necesita bajar las de los demas. */
+    void listarOrdenesDeTecnico(String tecnicoId, Resultado<List<OrdenEntity>> resultado);
+
     /** Los repuestos usados en una orden solo se crean, como los movimientos. */
     void guardarLineaOrden(OrdenRepuestoEntity linea, Resultado<Void> resultado);
 
     void listarLineasOrden(Resultado<List<OrdenRepuestoEntity>> resultado);
+
+    /** Los repuestos usados solo de las ordenes indicadas. */
+    void listarLineasDeOrdenes(List<String> ordenIds, Resultado<List<OrdenRepuestoEntity>> resultado);
 }

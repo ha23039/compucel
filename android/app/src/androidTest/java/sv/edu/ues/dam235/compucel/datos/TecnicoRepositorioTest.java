@@ -19,6 +19,7 @@ import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
@@ -143,5 +144,34 @@ public class TecnicoRepositorioTest {
         assertEquals(Arrays.asList("Celular", "Laptop"), t.listaEspecialidades());
         t.especialidades = null;
         assertTrue(t.listaEspecialidades().isEmpty());
+    }
+
+    @Test
+    public void refrescarPropioTraeSoloEsaFichaYNoPisaLoPendiente() throws Exception {
+        TecnicoEntity propia = tecnico("01234567-8");
+        propia.estado = TecnicoEntity.Estado.INACTIVO.name();
+        propia.estadoSync = EstadoSync.SINCRONIZADO;
+        remoto.tecnicos.put(propia.id, propia.toMap());
+        TecnicoEntity otra = tecnico("98765432-1");
+        remoto.tecnicos.put(otra.id, otra.toMap());
+
+        assertEquals(Boolean.TRUE, Esperar.respuesta((Resultado<Boolean> x) -> repo.refrescarPropio(propia.id, x)).valor);
+        assertEquals(TecnicoEntity.Estado.INACTIVO, db.tecnicoDao().buscar(propia.id).estadoActual());
+        assertNull(db.tecnicoDao().buscar(otra.id));
+
+        // Con un cambio sin enviar en este telefono la copia local manda
+        TecnicoEntity local = db.tecnicoDao().buscar(propia.id);
+        local.estado = TecnicoEntity.Estado.DISPONIBLE.name();
+        local.estadoSync = EstadoSync.PENDIENTE;
+        db.tecnicoDao().guardar(local);
+        assertEquals(Boolean.FALSE, Esperar.respuesta((Resultado<Boolean> x) -> repo.refrescarPropio(propia.id, x)).valor);
+        assertEquals(TecnicoEntity.Estado.DISPONIBLE, db.tecnicoDao().buscar(propia.id).estadoActual());
+    }
+
+    @Test
+    public void refrescarPropioSinRedFalla() throws Exception {
+        red.set(false);
+        assertEquals(ErrorNegocio.Tipo.SIN_CONEXION,
+                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> x) -> repo.refrescarPropio("x", x))));
     }
 }

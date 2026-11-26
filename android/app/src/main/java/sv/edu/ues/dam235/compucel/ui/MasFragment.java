@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import sv.edu.ues.dam235.compucel.R;
+import sv.edu.ues.dam235.compucel.datos.Proveedor;
 
 /** INI-02 Mas: accesos a gestion y sistema, y cierre de sesion. */
 public class MasFragment extends Fragment {
@@ -41,6 +42,17 @@ public class MasFragment extends Fragment {
                 v -> main.abrirSincronizacion());
         fila(view.findViewById(R.id.filaPerfil), R.drawable.ic_person, R.string.perfil, R.string.mas_perfil_detalle,
                 v -> main.abrirPerfil());
+        if (Proveedor.sesion(requireContext()).esTecnico()) {
+            // El Tecnico no gestiona clientes, reportes ni tecnicos (PRD 2.2); se quitan las filas y su separador
+            for (int id : new int[]{R.id.filaClientes, R.id.filaReportes, R.id.filaTecnicos}) {
+                View fila = view.findViewById(id);
+                fila.setVisibility(View.GONE);
+                View siguiente = ((ViewGroup) fila.getParent()).getChildAt(((ViewGroup) fila.getParent()).indexOfChild(fila) + 1);
+                if (!(siguiente instanceof ViewGroup) && siguiente != null && siguiente.getId() == View.NO_ID) {
+                    siguiente.setVisibility(View.GONE);
+                }
+            }
+        }
         view.findViewById(R.id.btCerrarSesion).setOnClickListener(v -> main.confirmarCerrarSesion());
 
         TextView detalleSync = filaSync.findViewById(R.id.tvDetalle);

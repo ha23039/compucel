@@ -46,6 +46,26 @@ public abstract class OrdenDao {
             + " ORDER BY creadaEn DESC")
     public abstract LiveData<List<OrdenEntity>> observarLista(String filtro, String estado, boolean soloSinAsignar);
 
+    /** MIS-01: las ordenes asignadas a un tecnico, con la misma busqueda y filtro de estado. */
+    @Query("SELECT * FROM ordenes WHERE tecnicoId = :tecnicoId AND (:estado = '' OR estado = :estado)"
+            + " AND (folio LIKE '%' || :filtro || '%' OR clienteNombre LIKE '%' || :filtro || '%'"
+            + " OR dispositivo LIKE '%' || :filtro || '%')"
+            + " ORDER BY creadaEn DESC")
+    public abstract LiveData<List<OrdenEntity>> observarListaDeTecnico(String tecnicoId, String filtro, String estado);
+
+    @Query("SELECT * FROM ordenes WHERE tecnicoId = :tecnicoId AND estadoSync = 'SINCRONIZADO'")
+    public abstract List<OrdenEntity> sincronizadasDeTecnico(String tecnicoId);
+
+    /** Solo se borra la copia del telefono (cuando la orden ya no es del tecnico); la nube no se toca. */
+    @Query("DELETE FROM ordenes WHERE id = :id")
+    public abstract void quitar(String id);
+
+    @Query("DELETE FROM ordenes_repuestos WHERE ordenId = :ordenId")
+    public abstract void quitarLineas(String ordenId);
+
+    @Query("SELECT COUNT(*) FROM ordenes WHERE tecnicoId = :tecnicoId AND estado = :estado")
+    public abstract LiveData<Integer> observarCuantasDeTecnico(String tecnicoId, String estado);
+
     @Query("SELECT * FROM ordenes_repuestos WHERE ordenId = :ordenId ORDER BY fecha")
     public abstract LiveData<List<OrdenRepuestoEntity>> observarLineas(String ordenId);
 

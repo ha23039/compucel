@@ -173,4 +173,82 @@ public class UsuarioRepositorioTest {
         assertEquals("Erick Enrique Hernandez", remoto.usuarios.get("erick@ues.edu.sv").get("nombre"));
         assertEquals(EstadoSync.SINCRONIZADO, db.usuarioDao().buscar("erick@ues.edu.sv").estadoSync);
     }
+
+    // ---- Roles ----
+
+    private Esperar.Respuesta<Boolean> crearAcceso(String correo) throws Exception {
+        return Esperar.respuesta(r -> repo.crearAccesoTecnico(correo, "Luis Mena", "temporal1", "tec-luis", r));
+    }
+
+    @Test
+    public void registroPublicoCreaAdministrador() throws Exception {
+        registrar("erick@ues.edu.sv");
+        assertEquals(Rol.ADMIN, db.usuarioDao().buscar("erick@ues.edu.sv").rolActual());
+        assertNull(db.usuarioDao().buscar("erick@ues.edu.sv").tecnicoId);
+    }
+
+    @Test
+    public void accesoDeTecnicoGuardaRolYFichaEnLocalYNube() throws Exception {
+        assertEquals(Boolean.TRUE, crearAcceso("luis@compucel.test").valor);
+        UsuarioEntity local = db.usuarioDao().buscar("luis@compucel.test");
+        assertEquals(Rol.TECNICO, local.rolActual());
+        assertEquals("tec-luis", local.tecnicoId);
+        assertEquals("TECNICO", remoto.usuarios.get("luis@compucel.test").get("rol"));
+        assertEquals("tec-luis", remoto.usuarios.get("luis@compucel.test").get("tecnicoId"));
+    }
+
+    @Test
+    public void tecnicoEntraEnOtroTelefonoConSuRolYFicha() throws Exception {
+        crearAcceso("luis@compucel.test");
+        // Otro telefono: base vacia, la cuenta solo esta en la nube
+        db.clearAllTables();
+        Esperar.Respuesta<UsuarioEntity> entrada = Esperar.respuesta(r ->
+                repo.iniciarSesion("luis@compucel.test", "temporal1", r));
+        assertNull(entrada.error);
+        assertEquals(Rol.TECNICO, entrada.valor.rolActual());
+        assertEquals("tec-luis", entrada.valor.tecnicoId);
+    }
+
+    @Test
+    public void accesoConCorreoYaUsadoFalla() throws Exception {
+        registrar("erick@ues.edu.sv");
+        assertEquals(ErrorNegocio.Tipo.CORREO_EXISTE, Esperar.tipo(crearAcceso("erick@ues.edu.sv")));
+        assertEquals(Rol.ADMIN, db.usuarioDao().buscar("erick@ues.edu.sv").rolActual());
+    }
+
+    @Test
+    public void correoLibreMiraLaNubeYLaBaseLocal() throws Exception {
+        assertEquals(Boolean.TRUE, Esperar.respuesta((Resultado<Boolean> r) -> repo.correoLibre("nuevo@compucel.test", r)).valor);
+        registrar("erick@ues.edu.sv");
+        assertEquals(Boolean.FALSE, Esperar.respuesta((Resultado<Boolean> r) -> repo.correoLibre("ERICK@ues.edu.sv", r)).valor);
+        db.clearAllTables();
+        assertEquals(Boolean.FALSE, Esperar.respuesta((Resultado<Boolean> r) -> repo.correoLibre("erick@ues.edu.sv", r)).valor);
+        red.set(false);
+        assertEquals(ErrorNegocio.Tipo.SIN_CONEXION,
+                Esperar.tipo(Esperar.respuesta((Resultado<Boolean> r) -> repo.correoLibre("x@compucel.test", r))));
+    }
+
+    @Test
+    public void restablecerClaveCambiaLaContrasenaDelTecnico() throws Exception {
+        crearAcceso("luis@compucel.test");
+        db.clearAllTables(); // el administrador restablece desde un telefono que no tiene la cuenta
+        assertEquals(Boolean.TRUE, Esperar.respuesta((Resultado<Boolean> r) ->
+                repo.restablecerClave("luis@compucel.test", "nueva12345", r)).valor);
+        db.clearAllTables();
+        assertEquals(ErrorNegocio.Tipo.CREDENCIALES, Esperar.tipo(Esperar.respuesta((Resultado<UsuarioEntity> r) ->
+                repo.iniciarSesion("luis@compucel.test", "temporal1", r))));
+        UsuarioEntity entra = Esperar.respuesta((Resultado<UsuarioEntity> r) ->
+                repo.iniciarSesion("luis@compucel.test", "nueva12345", r)).valor;
+        assertEquals(Rol.TECNICO, entra.rolActual());
+    }
+
+    @Test
+    public void restablecerClaveNecesitaInternetYUnaCuenta() throws Exception {
+        crearAcceso("luis@compucel.test");
+        assertEquals(ErrorNegocio.Tipo.SIN_CUENTA_LOCAL, Esperar.tipo(Esperar.respuesta((Resultado<Boolean> r) ->
+                repo.restablecerClave("nadie@compucel.test", "nueva12345", r))));
+        red.set(false);
+        assertEquals(ErrorNegocio.Tipo.SIN_CONEXION, Esperar.tipo(Esperar.respuesta((Resultado<Boolean> r) ->
+                repo.restablecerClave("luis@compucel.test", "nueva12345", r))));
+    }
 }

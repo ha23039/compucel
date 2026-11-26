@@ -25,7 +25,7 @@ Así planeamos construir CompuCel. Vamos marcando cada punto cuando queda termin
 - [x] Movimientos de inventario: historial de solo lectura y registro automático desde las órdenes (el registro desde órdenes llega con ese módulo)
 - [x] Órdenes de reparación (asignación de técnico, repuestos usados y estados)
 - [x] Reportes con exportación
-- [ ] Roles de administrador y técnico, con el acceso de cada técnico a la app
+- [x] Roles de administrador y técnico, con el acceso de cada técnico a la app
 
 ## Fase 2: API REST de CompuCel
 

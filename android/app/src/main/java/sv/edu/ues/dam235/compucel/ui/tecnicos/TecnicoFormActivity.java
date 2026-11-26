@@ -43,6 +43,9 @@ public class TecnicoFormActivity extends AppCompatActivity {
     private TextInputLayout tilDui;
     private TextInputLayout tilTelefono;
     private TextInputLayout tilCorreo;
+    private TextInputLayout tilAccesoCorreo;
+    private TextInputLayout tilAccesoClave;
+    private View seccionAcceso;
     private ChipGroup grupoEspecialidades;
     private View tvErrorEspecialidades;
     private MaterialButton btGuardar;
@@ -68,11 +71,14 @@ public class TecnicoFormActivity extends AppCompatActivity {
         tilDui = findViewById(R.id.tilDui);
         tilTelefono = findViewById(R.id.tilTelefono);
         tilCorreo = findViewById(R.id.tilCorreo);
+        tilAccesoCorreo = findViewById(R.id.tilAccesoCorreo);
+        tilAccesoClave = findViewById(R.id.tilAccesoClave);
+        seccionAcceso = findViewById(R.id.seccionAcceso);
         grupoEspecialidades = findViewById(R.id.grupoEspecialidades);
         tvErrorEspecialidades = findViewById(R.id.tvErrorEspecialidades);
         btGuardar = findViewById(R.id.btGuardar);
         tecnicos = Proveedor.tecnicos(this);
-        Campos.limpiarAlEscribir(tilNombre, tilDui, tilTelefono, tilCorreo);
+        Campos.limpiarAlEscribir(tilNombre, tilDui, tilTelefono, tilCorreo, tilAccesoCorreo, tilAccesoClave);
         darFormato(tilDui.getEditText(), true);
         darFormato(tilTelefono.getEditText(), false);
         for (int i = 0; i < grupoEspecialidades.getChildCount(); i++) {
@@ -101,6 +107,8 @@ public class TecnicoFormActivity extends AppCompatActivity {
                     tilDui.getEditText().setText(existente.dui);
                     tilTelefono.getEditText().setText(existente.telefono);
                     tilCorreo.getEditText().setText(existente.correo);
+                    // Un tecnico que ya tiene acceso no lo vuelve a crear desde aqui
+                    seccionAcceso.setVisibility(existente.accesoCorreo == null ? View.VISIBLE : View.GONE);
                     List<String> marcadas = existente.listaEspecialidades();
                     for (int i = 0; i < grupoEspecialidades.getChildCount(); i++) {
                         Chip chip = (Chip) grupoEspecialidades.getChildAt(i);
@@ -155,6 +163,21 @@ public class TecnicoFormActivity extends AppCompatActivity {
             tvErrorEspecialidades.setVisibility(View.VISIBLE);
             valido = false;
         }
+        // Acceso a la app (opcional): correo y contrasena van juntos
+        String correoAcceso = seccionAcceso.getVisibility() == View.VISIBLE
+                ? Validaciones.normalizarCorreo(Campos.texto(tilAccesoCorreo)) : "";
+        String claveAcceso = seccionAcceso.getVisibility() == View.VISIBLE ? Campos.texto(tilAccesoClave) : "";
+        boolean conAcceso = !correoAcceso.isEmpty() || !claveAcceso.isEmpty();
+        if (conAcceso) {
+            if (!Validaciones.correoValido(correoAcceso)) {
+                Campos.mostrarError(tilAccesoCorreo, R.string.error_correo);
+                valido = false;
+            }
+            if (!Validaciones.claveValida(claveAcceso)) {
+                Campos.mostrarError(tilAccesoClave, R.string.error_clave);
+                valido = false;
+            }
+        }
         if (!valido) {
             return;
         }
@@ -165,12 +188,14 @@ public class TecnicoFormActivity extends AppCompatActivity {
         tecnico.ponerEspecialidades(especialidades);
         btGuardar.setEnabled(false);
         btGuardar.setText(R.string.guardando);
-        tecnicos.guardar(tecnico, new Resultado<Boolean>() {
+        Proveedor.accesoTecnico(this).guardar(tecnico, conAcceso ? correoAcceso : null, claveAcceso, new Resultado<Boolean>() {
             @Override
             public void exito(Boolean sincronizado) {
                 runOnUiThread(() -> {
-                    Toast.makeText(TecnicoFormActivity.this,
-                            sincronizado ? R.string.tecnico_guardado : R.string.guardado_local, Toast.LENGTH_LONG).show();
+                    int mensaje = conAcceso
+                            ? (sincronizado ? R.string.acceso_creado : R.string.acceso_creado_local)
+                            : (sincronizado ? R.string.tecnico_guardado : R.string.guardado_local);
+                    Toast.makeText(TecnicoFormActivity.this, mensaje, Toast.LENGTH_LONG).show();
                     finish();
                 });
             }
@@ -180,8 +205,13 @@ public class TecnicoFormActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     btGuardar.setEnabled(true);
                     btGuardar.setText(R.string.guardar);
-                    if (e instanceof ErrorNegocio && ((ErrorNegocio) e).getTipo() == ErrorNegocio.Tipo.DUI_EXISTE) {
+                    ErrorNegocio.Tipo tipo = e instanceof ErrorNegocio ? ((ErrorNegocio) e).getTipo() : null;
+                    if (tipo == ErrorNegocio.Tipo.DUI_EXISTE) {
                         Campos.mostrarError(tilDui, R.string.error_dui_existe);
+                    } else if (tipo == ErrorNegocio.Tipo.CORREO_EXISTE) {
+                        Campos.mostrarError(tilAccesoCorreo, R.string.error_correo_existe);
+                    } else if (tipo == ErrorNegocio.Tipo.SIN_CONEXION) {
+                        Toast.makeText(TecnicoFormActivity.this, R.string.error_acceso_sin_conexion, Toast.LENGTH_LONG).show();
                     } else {
                         Toast.makeText(TecnicoFormActivity.this, R.string.error_general, Toast.LENGTH_LONG).show();
                     }
@@ -219,7 +249,7 @@ public class TecnicoFormActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {
             }
         };
-        for (TextInputLayout campo : new TextInputLayout[]{tilNombre, tilDui, tilTelefono, tilCorreo}) {
+        for (TextInputLayout campo : new TextInputLayout[]{tilNombre, tilDui, tilTelefono, tilCorreo, tilAccesoCorreo, tilAccesoClave}) {
             campo.getEditText().addTextChangedListener(vigia);
         }
     }

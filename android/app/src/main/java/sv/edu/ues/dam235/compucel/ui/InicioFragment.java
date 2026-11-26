@@ -89,7 +89,7 @@ public class InicioFragment extends Fragment {
         view.findViewById(R.id.cardAtencion).setOnClickListener(v -> main.abrirSincronizacion());
     }
 
-    private static int saludo() {
+    public static int saludo() {
         int hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         if (hora < 12) {
             return R.string.buenos_dias;
@@ -99,7 +99,7 @@ public class InicioFragment extends Fragment {
         return R.string.buenas_noches;
     }
 
-    private static String primerNombre(String nombre) {
+    public static String primerNombre(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
             return "";
         }
