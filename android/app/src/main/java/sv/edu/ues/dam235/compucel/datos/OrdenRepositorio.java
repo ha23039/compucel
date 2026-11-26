@@ -175,6 +175,9 @@ public class OrdenRepositorio {
             }
             orden.estado = destino.name();
             marcarPendiente(orden);
+            if (destino.esFinal()) {
+                orden.cerradaEn = orden.actualizadoEn;
+            }
             if (destino != OrdenEntity.Estado.CANCELADA) {
                 dao.guardar(orden);
                 resultado.exito(enviarSinEsperarMas(orden));

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpeta donde se escriben los CSV de los reportes antes de compartirlos -->
+<paths>
+    <cache-path
+        name="reportes"
+        path="reportes/" />
+</paths>

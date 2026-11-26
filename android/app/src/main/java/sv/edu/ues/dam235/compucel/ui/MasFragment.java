@@ -30,6 +30,8 @@ public class MasFragment extends Fragment {
         MainActivity main = (MainActivity) requireActivity();
         fila(view.findViewById(R.id.filaClientes), R.drawable.ic_people, R.string.clientes, R.string.mas_clientes_detalle,
                 v -> main.mostrarClientes());
+        fila(view.findViewById(R.id.filaReportes), R.drawable.ic_trending, R.string.reportes, R.string.mas_reportes_detalle,
+                v -> main.abrirReportes());
         fila(view.findViewById(R.id.filaTecnicos), R.drawable.ic_build, R.string.tecnicos, R.string.mas_tecnicos_detalle,
                 v -> main.abrirTecnicos());
         fila(view.findViewById(R.id.filaUbicacion), R.drawable.ic_location_on, R.string.ubicacion_taller,

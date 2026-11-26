@@ -165,6 +165,23 @@ public class OrdenRepositorioTest {
     }
 
     @Test
+    public void alCerrarLaOrdenSeAnotaCuandoSeCerro() throws Exception {
+        OrdenEntity abierta = crearOrden("Celular");
+        assertEquals(0, db.ordenDao().buscar(abierta.id).cerradaEn);
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.asignarTecnico(abierta.id, tecnico.id, x));
+        estado(abierta, OrdenEntity.Estado.EN_PROGRESO);
+        assertEquals(0, db.ordenDao().buscar(abierta.id).cerradaEn);
+        estado(abierta, OrdenEntity.Estado.COMPLETADA);
+        OrdenEntity completada = db.ordenDao().buscar(abierta.id);
+        assertTrue(completada.cerradaEn > 0);
+        assertEquals(completada.actualizadoEn, completada.cerradaEn);
+        OrdenEntity cancelada = crearOrden("Celular");
+        estado(cancelada, OrdenEntity.Estado.CANCELADA);
+        assertTrue(db.ordenDao().buscar(cancelada.id).cerradaEn > 0);
+        assertEquals(2, db.ordenDao().todas().size());
+    }
+
+    @Test
     public void agregarRepuestoDescuentaStockYAnotaMovimientoConElFolio() throws Exception {
         OrdenEntity o = crearOrden("Celular");
         assertEquals(Boolean.TRUE,

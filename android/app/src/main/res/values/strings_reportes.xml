@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reportes">Reportes</string>
+    <string name="mas_reportes_detalle">Seis reportes con exportación a CSV</string>
+    <string name="rep_estado_titulo">Reparaciones por estado</string>
+    <string name="rep_estado_detalle">Cuántas órdenes hay en cada estado</string>
+    <string name="rep_ingresos_titulo">Ingresos por reparaciones</string>
+    <string name="rep_ingresos_detalle">Lo cobrado en órdenes completadas</string>
+    <string name="rep_repuestos_titulo">Repuestos más utilizados</string>
+    <string name="rep_repuestos_detalle">Qué repuestos salen más del inventario</string>
+    <string name="rep_sin_asignar_titulo">Órdenes sin asignar</string>
+    <string name="rep_sin_asignar_detalle">Órdenes abiertas que esperan técnico</string>
+    <string name="rep_productividad_titulo">Productividad por técnico</string>
+    <string name="rep_productividad_detalle">Completadas, tiempo promedio e ingresos</string>
+    <string name="rep_inventario_titulo">Estado de inventario</string>
+    <string name="rep_inventario_detalle">Disponibles, con stock bajo y agotados</string>
+
+    <string name="fecha_hoy">Hoy</string>
+    <string name="fecha_7_dias">7 días</string>
+    <string name="fecha_mes">Mes</string>
+    <string name="fecha_rango">Rango</string>
+    <string name="elegir_rango">Elige el rango de fechas</string>
+    <string name="agrupar_fecha">Fecha</string>
+    <string name="agrupar_tecnico">Técnico</string>
+    <string name="agrupar_categoria">Categoría</string>
+    <string name="inventario_siempre_actual">Muestra el inventario de hoy; no depende de las fechas.</string>
+    <string name="sin_asignar_siempre_actual">Muestra las órdenes que esperan técnico ahora.</string>
+    <string name="reporte_vacio">Sin datos en este período</string>
+    <string name="reporte_vacio_detalle">Prueba con otro rango de fechas.</string>
+    <string name="exportar_csv">Exportar CSV</string>
+    <string name="exportando">Exportando…</string>
+    <string name="reporte_exportado">Reporte exportado</string>
+    <string name="compartir">Compartir</string>
+    <string name="error_exportar">No se pudo exportar el reporte</string>
+    <string name="compartir_reporte">Compartir reporte</string>
+</resources>

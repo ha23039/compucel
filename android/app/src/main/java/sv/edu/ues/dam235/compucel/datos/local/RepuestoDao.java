@@ -43,6 +43,9 @@ public interface RepuestoDao {
     @Query("SELECT COUNT(*) FROM repuestos WHERE eliminado = 0 AND codigo = :codigo COLLATE NOCASE AND id <> :id")
     int contarCodigo(String codigo, String id);
 
+    @Query("SELECT * FROM repuestos WHERE eliminado = 0 ORDER BY nombre COLLATE NOCASE")
+    List<RepuestoEntity> vivos();
+
     @Query("SELECT * FROM repuestos WHERE estadoSync = 'PENDIENTE'")
     List<RepuestoEntity> pendientes();
 

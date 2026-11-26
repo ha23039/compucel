@@ -52,6 +52,13 @@ public abstract class OrdenDao {
     @Query("SELECT * FROM ordenes_repuestos WHERE ordenId = :ordenId ORDER BY fecha")
     public abstract List<OrdenRepuestoEntity> lineasDe(String ordenId);
 
+    /** Para los reportes: todas las ordenes y todos los repuestos usados. */
+    @Query("SELECT * FROM ordenes")
+    public abstract List<OrdenEntity> todas();
+
+    @Query("SELECT * FROM ordenes_repuestos")
+    public abstract List<OrdenRepuestoEntity> todasLineas();
+
     @Query("SELECT COALESCE(MAX(numero), 0) FROM ordenes")
     public abstract int ultimoNumero();
 

@@ -31,6 +31,9 @@ public interface TecnicoDao {
     @Query("SELECT COUNT(*) FROM tecnicos WHERE dui = :dui AND id <> :id")
     int contarDui(String dui, String id);
 
+    @Query("SELECT * FROM tecnicos")
+    List<TecnicoEntity> todos();
+
     @Query("SELECT * FROM tecnicos WHERE estadoSync = 'PENDIENTE'")
     List<TecnicoEntity> pendientes();
 

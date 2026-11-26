@@ -71,6 +71,8 @@ public class OrdenEntity {
     public String tecnicoNombre;
     public String creadoPor;
     public long creadaEn;
+    /** Momento en que paso a Completada o Cancelada; 0 mientras la orden sigue abierta. */
+    public long cerradaEn;
     public String estadoSync;
     public long actualizadoEn;
 
@@ -94,6 +96,11 @@ public class OrdenEntity {
         } catch (IllegalArgumentException | NullPointerException e) {
             return Estado.PENDIENTE;
         }
+    }
+
+    /** Cuando se cerro la orden; en ordenes cerradas antes de existir el campo se usa la ultima modificacion. */
+    public long momentoDeCierre() {
+        return cerradaEn > 0 ? cerradaEn : actualizadoEn;
     }
 
     public boolean tieneTecnico() {
@@ -130,6 +137,7 @@ public class OrdenEntity {
         datos.put("tecnicoNombre", tecnicoNombre);
         datos.put("creadoPor", creadoPor);
         datos.put("creadaEn", creadaEn);
+        datos.put("cerradaEn", cerradaEn);
         datos.put("actualizadoEn", actualizadoEn);
         return datos;
     }
@@ -151,6 +159,7 @@ public class OrdenEntity {
         o.tecnicoNombre = (String) datos.get("tecnicoNombre");
         o.creadoPor = (String) datos.get("creadoPor");
         o.creadaEn = largo(datos.get("creadaEn"));
+        o.cerradaEn = largo(datos.get("cerradaEn"));
         o.actualizadoEn = largo(datos.get("actualizadoEn"));
         o.estadoSync = EstadoSync.SINCRONIZADO;
         return o;

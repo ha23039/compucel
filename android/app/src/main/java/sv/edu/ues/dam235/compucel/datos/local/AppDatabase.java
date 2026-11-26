@@ -12,7 +12,7 @@ import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
 @Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
-        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 5, exportSchema = false)
+        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 6, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -80,12 +80,20 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 6: la orden recuerda cuando se cerro, para los reportes por fecha. */
+    static final Migration MIGRACION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `ordenes` ADD COLUMN `cerradaEn` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6).build();
                 }
             }
         }

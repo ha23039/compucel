@@ -38,6 +38,15 @@
                     android:background="@color/outline" />
 
                 <include
+                    android:id="@+id/filaReportes"
+                    layout="@layout/fila_menu" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/outline" />
+
+                <include
                     android:id="@+id/filaTecnicos"
                     layout="@layout/fila_menu" />
 

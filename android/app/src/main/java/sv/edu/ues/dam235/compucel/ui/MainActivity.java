@@ -172,6 +172,10 @@ public class MainActivity extends AppCompatActivity {
         navegacion.setSelectedItemId(R.id.nav_clientes);
     }
 
+    public void abrirReportes() {
+        startActivity(new Intent(this, sv.edu.ues.dam235.compucel.ui.reportes.ReportesActivity.class));
+    }
+
     public void abrirTecnicos() {
         startActivity(new Intent(this, TecnicosActivity.class));
     }

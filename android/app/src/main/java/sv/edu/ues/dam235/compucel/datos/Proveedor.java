@@ -60,6 +60,12 @@ public final class Proveedor {
                 db.movimientoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static sv.edu.ues.dam235.compucel.datos.reportes.ReporteRepositorio reportes(Context context) {
+        AppDatabase db = AppDatabase.obtener(context.getApplicationContext());
+        return new sv.edu.ues.dam235.compucel.datos.reportes.ReporteRepositorio(db.ordenDao(), db.tecnicoDao(),
+                db.repuestoDao(), EXECUTOR);
+    }
+
     public static Sincronizador sincronizador(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);

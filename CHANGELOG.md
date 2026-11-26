@@ -12,6 +12,8 @@ Aquí anotamos los cambios importantes de cada versión. El formato se basa en [
 - Asignación de técnico: solo disponibles y con la especialidad de la categoría; los demás salen deshabilitados con su motivo.
 - Repuestos en la orden: descuentan stock en una sola operación y no dejan pasar más de lo disponible. Al cancelar, el inventario recupera las unidades y el diálogo avisa cuántas.
 - El detalle del repuesto muestra lo comprometido en órdenes abiertas; eliminar un repuesto o inactivar un técnico avisa si tienen órdenes abiertas.
+- Reportes: índice y seis reportes (reparaciones por estado, ingresos, repuestos más utilizados, órdenes sin asignar, productividad por técnico y estado de inventario). Filtro Hoy, 7 días, Mes o Rango de fechas, y exportación a CSV con botón Compartir.
+- Las órdenes guardan cuándo se cerraron (base local en versión 6), para que los ingresos y la productividad se cuenten por fecha de cierre.
 - Órdenes en la sincronización y en las reglas de Firestore (`ordenes`, `ordenesRepuestos`). Base de datos local en versión 5.
 
 ## [0.3.0] - 2026-10-24
