@@ -58,7 +58,7 @@ public class MigracionTest {
     public void instalacionDeLaVersion1LlegaALaActualConsusDatos() {
         AppDatabase db = Room.databaseBuilder(ctx, AppDatabase.class, NOMBRE)
                 .addMigrations(AppDatabase.MIGRACION_1_2, AppDatabase.MIGRACION_2_3, AppDatabase.MIGRACION_3_4,
-                        AppDatabase.MIGRACION_4_5, AppDatabase.MIGRACION_5_6, AppDatabase.MIGRACION_6_7, AppDatabase.MIGRACION_7_8)
+                        AppDatabase.MIGRACION_4_5, AppDatabase.MIGRACION_5_6, AppDatabase.MIGRACION_6_7, AppDatabase.MIGRACION_7_8, AppDatabase.MIGRACION_8_9)
                 .allowMainThreadQueries().build();
         try {
             // Lo que ya tenia
@@ -90,6 +90,15 @@ public class MigracionTest {
             assertNotNull(leida);
             assertEquals("7000-0000", leida.clienteTelefono);
             assertEquals(99, leida.cerradaEn);
+
+            // El catalogo de servicios (version 9) tambien funciona
+            ServicioEntity servicio = ServicioEntity.nuevo();
+            servicio.nombre = "Cambio de pantalla";
+            servicio.descripcion = "Incluye mano de obra";
+            servicio.costo = 25;
+            servicio.tiempoMinutos = 60;
+            db.servicioDao().guardar(servicio);
+            assertEquals(1, db.servicioDao().pendientes().size());
 
             UsuarioEntity cuentaTecnico = new UsuarioEntity();
             cuentaTecnico.correo = "luis@compucel.test";

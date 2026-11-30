@@ -10,6 +10,7 @@ import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
+import sv.edu.ues.dam235.compucel.datos.local.ServicioEntity;
 
 /**
  * Operaciones con la base de datos remota. Hoy la implementa Firestore;
@@ -62,4 +63,9 @@ public interface RemotoDatos {
 
     /** Los repuestos usados solo de las ordenes indicadas. */
     void listarLineasDeOrdenes(List<String> ordenIds, Resultado<List<OrdenRepuestoEntity>> resultado);
+    void guardarServicio(ServicioEntity servicio, Resultado<Void> resultado);
+
+    void eliminarServicio(String id, Resultado<Void> resultado);
+
+    void listarServicios(Resultado<List<ServicioEntity>> resultado);
 }

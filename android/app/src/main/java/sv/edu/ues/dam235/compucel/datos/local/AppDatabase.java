@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.room.Database;
 import androidx.room.Room;
+import androidx.annotation.NonNull;
 import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -12,7 +13,7 @@ import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
 @Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
-        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 8, exportSchema = false)
+        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class, ServicioEntity.class}, version = 9, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -108,12 +109,25 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 9: catalogo de servicios del taller (modulo Servicios). */
+    static final Migration MIGRACION_8_9 = new Migration(8, 9) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `servicios` (`id` TEXT NOT NULL, `nombre` TEXT, `descripcion` TEXT,"
+                    + " `costo` REAL NOT NULL, `tiempoMinutos` INTEGER NOT NULL, `estadoSync` TEXT,"
+                    + " `eliminado` INTEGER NOT NULL, `actualizadoEn` INTEGER NOT NULL, PRIMARY KEY(`id`))");
+        }
+    };
+
+    public abstract ServicioDao servicioDao();
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7,
+                                    MIGRACION_7_8, MIGRACION_8_9).build();
                 }
             }
         }

@@ -12,6 +12,8 @@ import sv.edu.ues.dam235.compucel.datos.local.OrdenDao;
 import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
 import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoDao;
+import sv.edu.ues.dam235.compucel.datos.local.ServicioDao;
+import sv.edu.ues.dam235.compucel.datos.local.ServicioEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoDao;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
@@ -29,23 +31,26 @@ public class Sincronizador {
     private final TecnicoDao tecnicoDao;
     private final MovimientoDao movimientoDao;
     private final OrdenDao ordenDao;
+    private final ServicioDao servicioDao;
     private final UsuarioRepositorio usuarios;
     private final ClienteRepositorio clientes;
     private final RepuestoRepositorio repuestos;
     private final TecnicoRepositorio tecnicos;
     private final MovimientoRepositorio movimientos;
     private final OrdenRepositorio ordenes;
+    private final ServicioRepositorio servicios;
     private final Red.ConexionDisponible conexion;
     private final Executor executor;
 
     public Sincronizador(UsuarioDao usuarioDao, ClienteDao clienteDao, RepuestoDao repuestoDao, TecnicoDao tecnicoDao,
-                         MovimientoDao movimientoDao, OrdenDao ordenDao, RemotoDatos remoto, Red.ConexionDisponible conexion, Executor executor) {
+                         MovimientoDao movimientoDao, OrdenDao ordenDao, ServicioDao servicioDao, RemotoDatos remoto, Red.ConexionDisponible conexion, Executor executor) {
         this.usuarioDao = usuarioDao;
         this.clienteDao = clienteDao;
         this.repuestoDao = repuestoDao;
         this.tecnicoDao = tecnicoDao;
         this.movimientoDao = movimientoDao;
         this.ordenDao = ordenDao;
+        this.servicioDao = servicioDao;
         this.conexion = conexion;
         this.executor = executor;
         // Se usan solo para enviar; el trabajo ya corre en el executor de este objeto
@@ -55,6 +60,7 @@ public class Sincronizador {
         this.tecnicos = new TecnicoRepositorio(tecnicoDao, remoto, conexion, Runnable::run);
         this.movimientos = new MovimientoRepositorio(movimientoDao, repuestoDao, remoto, conexion, Runnable::run);
         this.ordenes = new OrdenRepositorio(ordenDao, clienteDao, tecnicoDao, repuestoDao, movimientoDao, remoto, conexion, Runnable::run);
+        this.servicios = new ServicioRepositorio(servicioDao, remoto, conexion, Runnable::run);
     }
 
     public void sincronizarTodo(Resultado<ResumenSync> resultado) {
@@ -71,9 +77,10 @@ public class Sincronizador {
             List<MovimientoEntity> movimientosPendientes = movimientoDao.pendientes();
             List<OrdenEntity> ordenesPendientes = ordenDao.pendientes();
             List<OrdenRepuestoEntity> lineasPendientes = ordenDao.lineasPendientes();
+            List<ServicioEntity> serviciosPendientes = servicioDao.pendientes();
             int total = usuariosPendientes.size() + clientesPendientes.size() + repuestosPendientes.size()
                     + tecnicosPendientes.size() + movimientosPendientes.size() + ordenesPendientes.size()
-                    + lineasPendientes.size();
+                    + lineasPendientes.size() + serviciosPendientes.size();
             try {
                 for (UsuarioEntity usuario : usuariosPendientes) {
                     if (usuarios.enviar(usuario)) {
@@ -122,6 +129,13 @@ public class Sincronizador {
                         resumen.enviados++;
                     } else {
                         fallo(resumen, "Repuesto de la orden");
+                    }
+                }
+                for (ServicioEntity servicio : serviciosPendientes) {
+                    if (servicios.enviar(servicio)) {
+                        resumen.enviados++;
+                    } else {
+                        fallo(resumen, "Servicio " + servicio.nombre);
                     }
                 }
             } catch (TimeoutException e) {

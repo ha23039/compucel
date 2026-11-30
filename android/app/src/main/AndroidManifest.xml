@@ -96,6 +96,13 @@
         <activity
             android:name=".ui.reportes.ReporteActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.servicios.ServiciosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.servicios.ServicioFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.archivos"

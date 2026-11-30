@@ -23,6 +23,7 @@ Aquí anotamos los cambios importantes de cada versión. El formato se basa en [
 - Historial de órdenes en el detalle del cliente (cada tarjeta abre la orden).
 - Detalle del técnico con estadísticas por periodo (7 días, mes o todo: reparaciones completadas, tiempo promedio, repuestos usados, órdenes en progreso) e historial de reparaciones.
 - El registro pide nombres, apellidos, nombre del negocio y teléfono. Base de datos local en versión 8 (negocio y teléfono de la cuenta); `usuarios` acepta esos dos campos en las reglas de Firestore.
+- Catálogo de servicios con operaciones para agregar, editar y eliminar; se guarda en Room y se sincroniza con Firestore. Se abre desde Más y desde el acceso rápido de Inicio (la barra inferior ya tiene sus 5 pestañas). Base de datos local en versión 9 (tabla `servicios`).
 
 ## [0.3.0] - 2026-10-24
 

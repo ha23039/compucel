@@ -64,6 +64,11 @@ public final class Proveedor {
                 db.movimientoDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
+    public static ServicioRepositorio servicios(Context context) {
+        Context app = context.getApplicationContext();
+        return new ServicioRepositorio(AppDatabase.obtener(app).servicioDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
+    }
+
     public static sv.edu.ues.dam235.compucel.datos.reportes.ReporteRepositorio reportes(Context context) {
         AppDatabase db = AppDatabase.obtener(context.getApplicationContext());
         return new sv.edu.ues.dam235.compucel.datos.reportes.ReporteRepositorio(db.ordenDao(), db.tecnicoDao(),
@@ -73,8 +78,8 @@ public final class Proveedor {
     public static Sincronizador sincronizador(Context context) {
         Context app = context.getApplicationContext();
         AppDatabase db = AppDatabase.obtener(app);
-        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), db.ordenDao(), remoto(),
-                () -> Red.hayInternet(app), EXECUTOR);
+        return new Sincronizador(db.usuarioDao(), db.clienteDao(), db.repuestoDao(), db.tecnicoDao(), db.movimientoDao(), db.ordenDao(),
+                db.servicioDao(), remoto(), () -> Red.hayInternet(app), EXECUTOR);
     }
 
     public static Sesion sesion(Context context) {

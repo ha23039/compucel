@@ -89,15 +89,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_3" />
-
-<include
+                    <include
                         android:id="@+id/filaRepuestos"
                         layout="@layout/fila_dato"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_3" />
 
-<include
+                    <include
                         android:id="@+id/filaTecnicos"
                         layout="@layout/fila_dato"
                         android:layout_width="match_parent"
@@ -113,6 +112,13 @@
 
                     <include
                         android:id="@+id/filaOrdenes"
+                        layout="@layout/fila_dato"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3" />
+
+                    <include
+                        android:id="@+id/filaServicios"
                         layout="@layout/fila_dato"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

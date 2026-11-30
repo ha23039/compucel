@@ -56,6 +56,15 @@
                     android:background="@color/outline" />
 
                 <include
+                    android:id="@+id/filaServicios"
+                    layout="@layout/fila_menu" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/outline" />
+
+                <include
                     android:id="@+id/filaUbicacion"
                     layout="@layout/fila_menu" />
             </LinearLayout>

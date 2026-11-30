@@ -35,6 +35,8 @@ public class MasFragment extends Fragment {
                 v -> main.abrirReportes());
         fila(view.findViewById(R.id.filaTecnicos), R.drawable.ic_build, R.string.tecnicos, R.string.mas_tecnicos_detalle,
                 v -> main.abrirTecnicos());
+        fila(view.findViewById(R.id.filaServicios), R.drawable.ic_build, R.string.servicios, R.string.mas_servicios_detalle,
+                v -> main.mostrarServicios());
         fila(view.findViewById(R.id.filaUbicacion), R.drawable.ic_location_on, R.string.ubicacion_taller,
                 R.string.mas_ubicacion_detalle, v -> main.abrirMapa());
         View filaSync = view.findViewById(R.id.filaSincronizacion);
@@ -44,7 +46,7 @@ public class MasFragment extends Fragment {
                 v -> main.abrirPerfil());
         if (Proveedor.sesion(requireContext()).esTecnico()) {
             // El Tecnico no gestiona clientes, reportes ni tecnicos (PRD 2.2); se quitan las filas y su separador
-            for (int id : new int[]{R.id.filaClientes, R.id.filaReportes, R.id.filaTecnicos}) {
+            for (int id : new int[]{R.id.filaClientes, R.id.filaReportes, R.id.filaTecnicos, R.id.filaServicios}) {
                 View fila = view.findViewById(id);
                 fila.setVisibility(View.GONE);
                 View siguiente = ((ViewGroup) fila.getParent()).getChildAt(((ViewGroup) fila.getParent()).indexOfChild(fila) + 1);

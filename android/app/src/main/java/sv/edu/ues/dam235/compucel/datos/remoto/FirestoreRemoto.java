@@ -23,6 +23,7 @@ import sv.edu.ues.dam235.compucel.datos.local.MovimientoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
 import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.RepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.local.ServicioEntity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.datos.local.UsuarioEntity;
 
@@ -36,6 +37,7 @@ public class FirestoreRemoto implements RemotoDatos {
     private static final String MOVIMIENTOS = "movimientos";
     private static final String ORDENES = "ordenes";
     private static final String ORDENES_REPUESTOS = "ordenesRepuestos";
+    private static final String SERVICIOS = "servicios";
 
     private final FirebaseFirestore db;
 
@@ -301,6 +303,37 @@ public class FirestoreRemoto implements RemotoDatos {
                             List<OrdenRepuestoEntity> lista = new ArrayList<>();
                             for (QueryDocumentSnapshot documento : task.getResult()) {
                                 lista.add(OrdenRepuestoEntity.fromMap(documento.getId(), documento.getData()));
+                            }
+                            resultado.exito(lista);
+                        } else {
+                            resultado.error(task.getException());
+                        }
+                    }
+                });
+    }
+
+    @Override
+    public void guardarServicio(ServicioEntity servicio, Resultado<Void> resultado) {
+        db.collection(SERVICIOS).document(servicio.id).set(servicio.toMap())
+                .addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void eliminarServicio(String id, Resultado<Void> resultado) {
+        db.collection(SERVICIOS).document(id).delete().addOnCompleteListener(alTerminar(resultado));
+    }
+
+    @Override
+    public void listarServicios(Resultado<List<ServicioEntity>> resultado) {
+        // Solo del servidor, por la misma razon que los clientes
+        db.collection(SERVICIOS).get(Source.SERVER)
+                .addOnCompleteListener(new OnCompleteListener<QuerySnapshot>() {
+                    @Override
+                    public void onComplete(@NonNull Task<QuerySnapshot> task) {
+                        if (task.isSuccessful()) {
+                            List<ServicioEntity> lista = new ArrayList<>();
+                            for (QueryDocumentSnapshot documento : task.getResult()) {
+                                lista.add(ServicioEntity.fromMap(documento.getId(), documento.getData()));
                             }
                             resultado.exito(lista);
                         } else {
