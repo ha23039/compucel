@@ -181,7 +181,7 @@ public class ClienteFormActivity extends AppCompatActivity {
         }
     }
 
-    private static void darFormatoAlTelefono(EditText campo) {
+    public static void darFormatoAlTelefono(EditText campo) {
         campo.addTextChangedListener(new TextWatcher() {
             private boolean editando;
 

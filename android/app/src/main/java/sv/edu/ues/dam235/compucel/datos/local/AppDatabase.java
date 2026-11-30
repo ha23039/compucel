@@ -12,7 +12,7 @@ import androidx.annotation.NonNull;
 
 /** Base de datos local (SQLite con Room). */
 @Database(entities = {UsuarioEntity.class, ClienteEntity.class, RepuestoEntity.class, TecnicoEntity.class,
-        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 7, exportSchema = false)
+        MovimientoEntity.class, OrdenEntity.class, OrdenRepuestoEntity.class}, version = 8, exportSchema = false)
 public abstract class AppDatabase extends RoomDatabase {
 
     private static final String NOMBRE = "compucel.db";
@@ -99,12 +99,21 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    /** Version 8: negocio y telefono de la cuenta (formulario de registro). */
+    static final Migration MIGRACION_7_8 = new Migration(7, 8) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `usuarios` ADD COLUMN `negocio` TEXT");
+            db.execSQL("ALTER TABLE `usuarios` ADD COLUMN `telefono` TEXT");
+        }
+    };
+
     public static AppDatabase obtener(Context context) {
         if (instancia == null) {
             synchronized (AppDatabase.class) {
                 if (instancia == null) {
                     instancia = Room.databaseBuilder(context.getApplicationContext(), AppDatabase.class, NOMBRE)
-                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7).build();
+                            .addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4, MIGRACION_4_5, MIGRACION_5_6, MIGRACION_6_7, MIGRACION_7_8).build();
                 }
             }
         }

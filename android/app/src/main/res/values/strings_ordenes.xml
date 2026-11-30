@@ -13,6 +13,8 @@
     <string name="orden_estado_completada">Completada</string>
     <string name="orden_estado_cancelada">Cancelada</string>
     <string name="sin_asignar">Sin asignar</string>
+    <string name="historial_ordenes">Historial de órdenes</string>
+    <string name="historial_vacio">Este cliente aún no tiene órdenes</string>
     <string name="sin_ordenes">Aún no hay órdenes</string>
     <string name="sin_ordenes_detalle">Registra el primer equipo con el botón +.</string>
     <string name="sin_ordenes_estado">Sin órdenes con este filtro</string>

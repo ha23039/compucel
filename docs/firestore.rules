@@ -11,7 +11,7 @@ service cloud.firestore {
     // Usuarios: el id del documento es el correo y la contrasena solo viaja como hash BCrypt
     match /usuarios/{correo} {
       allow read: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'claveHash', 'rol', 'tecnicoId', 'actualizadoEn'])
+      allow create, update: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'claveHash', 'rol', 'tecnicoId', 'negocio', 'telefono', 'actualizadoEn'])
         && request.resource.data.correo == correo
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() >= 7

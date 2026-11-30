@@ -53,6 +53,14 @@ public abstract class OrdenDao {
             + " ORDER BY creadaEn DESC")
     public abstract LiveData<List<OrdenEntity>> observarListaDeTecnico(String tecnicoId, String filtro, String estado);
 
+    /** TEC-02: repuestos usados en las ordenes de un tecnico. */
+    @Query("SELECT l.* FROM ordenes_repuestos l JOIN ordenes o ON o.id = l.ordenId WHERE o.tecnicoId = :tecnicoId")
+    public abstract LiveData<List<OrdenRepuestoEntity>> observarLineasDeTecnico(String tecnicoId);
+
+    /** CLI-02: historial de ordenes de un cliente, de la mas nueva a la mas vieja. */
+    @Query("SELECT * FROM ordenes WHERE clienteId = :clienteId ORDER BY creadaEn DESC")
+    public abstract LiveData<List<OrdenEntity>> observarDeCliente(String clienteId);
+
     @Query("SELECT * FROM ordenes WHERE tecnicoId = :tecnicoId AND estadoSync = 'SINCRONIZADO'")
     public abstract List<OrdenEntity> sincronizadasDeTecnico(String tecnicoId);
 

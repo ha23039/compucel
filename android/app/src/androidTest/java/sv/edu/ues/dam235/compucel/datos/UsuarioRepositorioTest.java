@@ -50,6 +50,17 @@ public class UsuarioRepositorioTest {
     }
 
     @Test
+    public void registroGuardaNegocioYTelefonoEnLocalYNube() throws Exception {
+        assertNull(Esperar.respuesta((Resultado<UsuarioEntity> r) -> repo.registrar("erick@ues.edu.sv",
+                "Erick Hernandez", "Taller Santa Ana", "7000-0000", "abcd1234", r)).error);
+        UsuarioEntity local = db.usuarioDao().buscar("erick@ues.edu.sv");
+        assertEquals("Taller Santa Ana", local.negocio);
+        assertEquals("7000-0000", local.telefono);
+        assertEquals("Taller Santa Ana", remoto.usuarios.get("erick@ues.edu.sv").get("negocio"));
+        assertEquals("7000-0000", remoto.usuarios.get("erick@ues.edu.sv").get("telefono"));
+    }
+
+    @Test
     public void registroGuardaHashEnLocalYNube() throws Exception {
         assertNull(registrar("erick@ues.edu.sv").error);
         UsuarioEntity local = db.usuarioDao().buscar("erick@ues.edu.sv");

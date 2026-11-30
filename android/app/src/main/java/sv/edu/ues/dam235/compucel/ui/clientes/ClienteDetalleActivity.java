@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.LayoutInflater;
+import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,6 +21,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.List;
+
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -26,6 +30,9 @@ import sv.edu.ues.dam235.compucel.R;
 import sv.edu.ues.dam235.compucel.datos.ClienteRepositorio;
 import sv.edu.ues.dam235.compucel.datos.Proveedor;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
+import sv.edu.ues.dam235.compucel.ui.ordenes.OrdenAdapter;
+import sv.edu.ues.dam235.compucel.ui.ordenes.OrdenDetalleActivity;
 import sv.edu.ues.dam235.compucel.datos.local.ClienteEntity;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
 import sv.edu.ues.dam235.compucel.util.Texto;
@@ -64,6 +71,8 @@ public class ClienteDetalleActivity extends AppCompatActivity {
             cliente = actual;
             mostrar(actual);
         });
+
+        Proveedor.ordenes(this).deCliente(id).observe(this, this::mostrarHistorial);
 
         findViewById(R.id.btLlamar).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -135,6 +144,28 @@ public class ClienteDetalleActivity extends AppCompatActivity {
         findViewById(R.id.btCorreo).setEnabled(c.correo != null && !c.correo.isEmpty());
         if (menu != null) {
             actualizarMenu(c);
+        }
+    }
+
+    // CLI-02: historial de ordenes del cliente; tocar una tarjeta abre la orden
+    private void mostrarHistorial(List<OrdenEntity> ordenes) {
+        LinearLayout lista = findViewById(R.id.listaHistorial);
+        lista.removeAllViews();
+        boolean vacio = ordenes == null || ordenes.isEmpty();
+        findViewById(R.id.tvSinHistorial).setVisibility(vacio ? View.VISIBLE : View.GONE);
+        if (vacio) {
+            return;
+        }
+        LayoutInflater inflador = LayoutInflater.from(this);
+        for (OrdenEntity orden : ordenes) {
+            View tarjeta = inflador.inflate(R.layout.item_orden, lista, false);
+            OrdenAdapter.enlazar(tarjeta, orden);
+            tarjeta.setOnClickListener(v -> {
+                Intent intent = new Intent(this, OrdenDetalleActivity.class);
+                intent.putExtra(OrdenDetalleActivity.EXTRA_ID, orden.id);
+                startActivity(intent);
+            });
+            lista.addView(tarjeta);
         }
     }
 

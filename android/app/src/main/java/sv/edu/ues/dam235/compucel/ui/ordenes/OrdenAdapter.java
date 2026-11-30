@@ -48,16 +48,22 @@ public class OrdenAdapter extends RecyclerView.Adapter<OrdenAdapter.Fila> {
     @Override
     public void onBindViewHolder(@NonNull Fila fila, int posicion) {
         OrdenEntity orden = ordenes.get(posicion);
-        fila.tvFolio.setText(orden.folio);
-        InsigniaOrden.aplicar(fila.tvEstado, orden.estadoActual());
-        fila.tvCliente.setText(orden.clienteNombre);
-        fila.tvDispositivo.setText(fila.itemView.getContext().getString(R.string.dispositivo_categoria,
-                orden.dispositivo, orden.categoria));
-        fila.tvTecnico.setText(orden.tieneTecnico() ? orden.tecnicoNombre
-                : fila.itemView.getContext().getString(R.string.sin_asignar));
-        fila.tvFecha.setText(Texto.fechaHora(orden.creadaEn));
-        fila.ivPendiente.setVisibility(EstadoSync.PENDIENTE.equals(orden.estadoSync) ? View.VISIBLE : View.GONE);
+        enlazar(fila.itemView, orden);
         fila.itemView.setOnClickListener(v -> alTocar.orden(orden));
+    }
+
+    /** Rellena una tarjeta item_orden; tambien la usa el historial del cliente. */
+    public static void enlazar(View vista, OrdenEntity orden) {
+        ((TextView) vista.findViewById(R.id.tvFolio)).setText(orden.folio);
+        InsigniaOrden.aplicar(vista.findViewById(R.id.tvEstado), orden.estadoActual());
+        ((TextView) vista.findViewById(R.id.tvCliente)).setText(orden.clienteNombre);
+        ((TextView) vista.findViewById(R.id.tvDispositivo)).setText(vista.getContext().getString(
+                R.string.dispositivo_categoria, orden.dispositivo, orden.categoria));
+        ((TextView) vista.findViewById(R.id.tvTecnico)).setText(orden.tieneTecnico() ? orden.tecnicoNombre
+                : vista.getContext().getString(R.string.sin_asignar));
+        ((TextView) vista.findViewById(R.id.tvFecha)).setText(Texto.fechaHora(orden.creadaEn));
+        vista.findViewById(R.id.ivPendiente).setVisibility(
+                EstadoSync.PENDIENTE.equals(orden.estadoSync) ? View.VISIBLE : View.GONE);
     }
 
     @Override

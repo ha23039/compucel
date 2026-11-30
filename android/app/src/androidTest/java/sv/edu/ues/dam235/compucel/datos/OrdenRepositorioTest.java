@@ -370,6 +370,27 @@ public class OrdenRepositorioTest {
     }
 
     @Test
+    public void historialDelClienteSoloTraeSusOrdenesDeLaMasNuevaALaMasVieja() throws Exception {
+        OrdenEntity primera = crearOrden("Celular");
+        OrdenEntity segunda = crearOrden("Laptop");
+        ClienteEntity otro = ClienteEntity.nuevo("admin");
+        otro.nombre = "Beto Ruiz";
+        otro.telefono = "7111-1111";
+        otro.estadoSync = EstadoSync.SINCRONIZADO;
+        db.clienteDao().guardar(otro);
+        OrdenEntity ajena = datos("Celular");
+        ajena.clienteId = otro.id;
+        Esperar.respuesta((Resultado<Boolean> x) -> repo.crear(ajena, x));
+        List<OrdenEntity> historial = Valores.de(repo.deCliente(cliente.id));
+        assertEquals(2, historial.size());
+        assertTrue(historial.get(0).creadaEn >= historial.get(1).creadaEn);
+        assertEquals(1, Valores.de(repo.deCliente(otro.id)).size());
+        assertTrue(Valores.de(repo.deCliente("no-existe")).isEmpty());
+        assertNotNull(primera);
+        assertNotNull(segunda);
+    }
+
+    @Test
     public void listaDeTecnicoSoloTraeSusOrdenesYLasCuenta() throws Exception {
         OrdenEntity suya = ordenAsignada();
         crearOrden("Laptop");

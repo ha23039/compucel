@@ -245,7 +245,7 @@ public final class Reportes {
         return r;
     }
 
-    static String duracion(double horas) {
+    public static String duracion(double horas) {
         if (horas < 1) {
             return Math.round(horas * 60) + " min";
         }

@@ -58,7 +58,7 @@ public class MigracionTest {
     public void instalacionDeLaVersion1LlegaALaActualConsusDatos() {
         AppDatabase db = Room.databaseBuilder(ctx, AppDatabase.class, NOMBRE)
                 .addMigrations(AppDatabase.MIGRACION_1_2, AppDatabase.MIGRACION_2_3, AppDatabase.MIGRACION_3_4,
-                        AppDatabase.MIGRACION_4_5, AppDatabase.MIGRACION_5_6, AppDatabase.MIGRACION_6_7)
+                        AppDatabase.MIGRACION_4_5, AppDatabase.MIGRACION_5_6, AppDatabase.MIGRACION_6_7, AppDatabase.MIGRACION_7_8)
                 .allowMainThreadQueries().build();
         try {
             // Lo que ya tenia
@@ -67,6 +67,9 @@ public class MigracionTest {
             // Las cuentas anteriores a los roles son Administrador y no tienen ficha de tecnico
             assertEquals("ADMIN", usuario.rol);
             assertNull(usuario.tecnicoId);
+            // Las cuentas anteriores no tienen negocio ni telefono
+            assertNull(usuario.negocio);
+            assertNull(usuario.telefono);
             assertEquals("Ana Perez", db.clienteDao().buscar("c1").nombre);
 
             // Las tablas y columnas nuevas funcionan

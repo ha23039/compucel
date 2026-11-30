@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CLI-02 Detalle de cliente (sin historial de ordenes en esta version) -->
+<!-- CLI-02 Detalle de cliente con historial de ordenes -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
@@ -216,6 +216,30 @@
                         android:layout_marginTop="@dimen/space_3" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/tvTituloHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/historial_ordenes"
+                android:textAppearance="@style/TextAppearance.CompuCel.Overline" />
+
+            <LinearLayout
+                android:id="@+id/listaHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvSinHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/historial_vacio"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/on_surface_variant" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

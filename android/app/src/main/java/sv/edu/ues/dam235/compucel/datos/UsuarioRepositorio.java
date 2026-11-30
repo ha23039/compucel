@@ -33,6 +33,12 @@ public class UsuarioRepositorio {
     }
 
     public void registrar(String correo, String nombre, String clave, Resultado<UsuarioEntity> resultado) {
+        registrar(correo, nombre, null, null, clave, resultado);
+    }
+
+    /** Registro con los datos del negocio y el telefono (el formulario de la app los pide). */
+    public void registrar(String correo, String nombre, String negocio, String telefono, String clave,
+                          Resultado<UsuarioEntity> resultado) {
         trabajo(resultado, () -> {
             String id = Validaciones.normalizarCorreo(correo);
             // El registro necesita internet para comprobar que el correo no exista en la nube
@@ -52,6 +58,8 @@ public class UsuarioRepositorio {
             UsuarioEntity usuario = new UsuarioEntity();
             usuario.correo = id;
             usuario.nombre = nombre.trim();
+            usuario.negocio = negocio == null || negocio.trim().isEmpty() ? null : negocio.trim();
+            usuario.telefono = telefono == null || telefono.trim().isEmpty() ? null : telefono.trim();
             usuario.claveHash = ClaveSegura.hash(clave);
             guardarYEnviar(usuario);
             resultado.exito(dao.buscar(id));

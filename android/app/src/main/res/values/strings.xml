@@ -16,6 +16,13 @@
 
     <!-- Registro -->
     <string name="campo_nombre_completo">Nombre completo</string>
+    <string name="campo_nombres">Nombres</string>
+    <string name="campo_apellidos">Apellidos</string>
+    <string name="campo_negocio">Nombre del negocio</string>
+    <string name="campo_telefono_registro">Teléfono</string>
+    <string name="error_nombres">Escribe tus nombres</string>
+    <string name="error_apellidos">Escribe tus apellidos</string>
+    <string name="error_negocio">Escribe el nombre del negocio</string>
     <string name="campo_confirmar_clave">Confirmar contraseña</string>
     <string name="registro_creando">Creando cuenta…</string>
     <string name="registro_listo">Cuenta creada. Ya puedes iniciar sesión</string>
@@ -299,6 +306,12 @@
     <string name="banner_tecnico_inactivo">Este técnico está inactivo y no aparece al asignar órdenes. Su historial se conserva.</string>
     <string name="seccion_datos_tecnico">Datos del técnico</string>
     <string name="seccion_historial">Historial de reparaciones</string>
+    <string name="seccion_estadisticas">Estadísticas</string>
+    <string name="periodo_todo">Todo</string>
+    <string name="estadistica_completadas">Reparaciones completadas</string>
+    <string name="estadistica_promedio">Tiempo promedio</string>
+    <string name="estadistica_repuestos">Repuestos usados</string>
+    <string name="estadistica_en_curso">En progreso ahora</string>
     <string name="sin_historial">Todavía no hay reparaciones</string>
     <string name="sin_historial_detalle">Aquí aparecerán las órdenes que atienda este técnico.</string>
     <string name="etiqueta_dui">DUI</string>

@@ -4,7 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,6 +18,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TimeZone;
+
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -25,6 +31,12 @@ import sv.edu.ues.dam235.compucel.datos.Proveedor;
 import sv.edu.ues.dam235.compucel.datos.Resultado;
 import sv.edu.ues.dam235.compucel.datos.TecnicoRepositorio;
 import sv.edu.ues.dam235.compucel.datos.local.EstadoSync;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenEntity;
+import sv.edu.ues.dam235.compucel.datos.local.OrdenRepuestoEntity;
+import sv.edu.ues.dam235.compucel.datos.reportes.EstadisticasTecnico;
+import sv.edu.ues.dam235.compucel.datos.reportes.Rango;
+import sv.edu.ues.dam235.compucel.ui.ordenes.OrdenAdapter;
+import sv.edu.ues.dam235.compucel.ui.ordenes.OrdenDetalleActivity;
 import sv.edu.ues.dam235.compucel.datos.local.TecnicoEntity;
 import sv.edu.ues.dam235.compucel.util.Texto;
 
@@ -75,6 +87,19 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
             tecnico = actual;
             mostrar(actual);
         });
+
+        // TEC-02: historial de reparaciones y estadisticas del periodo elegido
+        Proveedor.ordenes(this).listaDeTecnico(id, "", null).observe(this, lista -> {
+            ordenesDelTecnico = lista == null ? new ArrayList<>() : lista;
+            mostrarHistorial();
+            mostrarEstadisticas();
+        });
+        Proveedor.ordenes(this).lineasDeTecnico(id).observe(this, lineas -> {
+            lineasDelTecnico = lineas == null ? new ArrayList<>() : lineas;
+            mostrarEstadisticas();
+        });
+        ((com.google.android.material.chip.ChipGroup) findViewById(R.id.grupoPeriodo))
+                .setOnCheckedStateChangeListener((grupo, marcados) -> mostrarEstadisticas());
     }
 
     @Override
@@ -108,6 +133,47 @@ public class TecnicoDetalleActivity extends AppCompatActivity {
             return true;
         } else {
             return super.onOptionsItemSelected(item);
+        }
+    }
+
+    private List<OrdenEntity> ordenesDelTecnico = new ArrayList<>();
+    private List<OrdenRepuestoEntity> lineasDelTecnico = new ArrayList<>();
+
+    private Rango periodoElegido() {
+        long ahora = System.currentTimeMillis();
+        TimeZone zona = TimeZone.getDefault();
+        int marcado = ((com.google.android.material.chip.ChipGroup) findViewById(R.id.grupoPeriodo)).getCheckedChipId();
+        if (marcado == R.id.chip7Dias) {
+            return Rango.ultimosSieteDias(ahora, zona);
+        } else if (marcado == R.id.chipTodo) {
+            return new Rango(0, Long.MAX_VALUE);
+        }
+        return Rango.mes(ahora, zona);
+    }
+
+    private void mostrarEstadisticas() {
+        EstadisticasTecnico e = EstadisticasTecnico.calcular(ordenesDelTecnico, lineasDelTecnico, periodoElegido());
+        dato(findViewById(R.id.filaCompletadas), R.string.estadistica_completadas, String.valueOf(e.completadas));
+        dato(findViewById(R.id.filaPromedio), R.string.estadistica_promedio,
+                e.completadas == 0 ? getString(R.string.sin_dato) : sv.edu.ues.dam235.compucel.datos.reportes.Reportes.duracion(e.horasPromedio));
+        dato(findViewById(R.id.filaRepuestosUsados), R.string.estadistica_repuestos, String.valueOf(e.repuestosUsados));
+        dato(findViewById(R.id.filaEnCurso), R.string.estadistica_en_curso, String.valueOf(e.enCurso));
+    }
+
+    private void mostrarHistorial() {
+        LinearLayout lista = findViewById(R.id.listaHistorial);
+        lista.removeAllViews();
+        findViewById(R.id.tvSinHistorial).setVisibility(ordenesDelTecnico.isEmpty() ? View.VISIBLE : View.GONE);
+        LayoutInflater inflador = LayoutInflater.from(this);
+        for (OrdenEntity orden : ordenesDelTecnico) {
+            View tarjeta = inflador.inflate(R.layout.item_orden, lista, false);
+            OrdenAdapter.enlazar(tarjeta, orden);
+            tarjeta.setOnClickListener(v -> {
+                Intent intent = new Intent(this, OrdenDetalleActivity.class);
+                intent.putExtra(OrdenDetalleActivity.EXTRA_ID, orden.id);
+                startActivity(intent);
+            });
+            lista.addView(tarjeta);
         }
     }
 

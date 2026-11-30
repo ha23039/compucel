@@ -23,6 +23,9 @@ public class UsuarioEntity {
     public String rol = "ADMIN";
     /** Solo para cuentas TECNICO: id de la ficha del tecnico. */
     public String tecnicoId;
+    /** Datos del negocio y telefono que se piden al registrarse (cuentas anteriores: null). */
+    public String negocio;
+    public String telefono;
     public String estadoSync;
     public long actualizadoEn;
 
@@ -38,6 +41,12 @@ public class UsuarioEntity {
         datos.put("claveHash", claveHash);
         datos.put("rol", rol);
         datos.put("tecnicoId", tecnicoId);
+        if (negocio != null) {
+            datos.put("negocio", negocio);
+        }
+        if (telefono != null) {
+            datos.put("telefono", telefono);
+        }
         datos.put("actualizadoEn", actualizadoEn);
         return datos;
     }
@@ -49,6 +58,8 @@ public class UsuarioEntity {
         u.claveHash = (String) datos.get("claveHash");
         u.rol = Rol.desde((String) datos.get("rol")).name();
         u.tecnicoId = (String) datos.get("tecnicoId");
+        u.negocio = (String) datos.get("negocio");
+        u.telefono = (String) datos.get("telefono");
         Object fecha = datos.get("actualizadoEn");
         u.actualizadoEn = fecha instanceof Number ? ((Number) fecha).longValue() : 0L;
         u.estadoSync = EstadoSync.SINCRONIZADO;

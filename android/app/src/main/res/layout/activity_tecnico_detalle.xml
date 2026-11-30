@@ -238,8 +238,47 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_4"
-                android:text="@string/seccion_historial"
+                android:text="@string/seccion_estadisticas"
                 android:textAppearance="@style/TextAppearance.CompuCel.Overline" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/grupoPeriodo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="@dimen/space_2"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip7Dias"
+                        style="@style/Widget.CompuCel.Chip.Filtro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/fecha_7_dias" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMes"
+                        style="@style/Widget.CompuCel.Chip.Filtro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/fecha_mes" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTodo"
+                        style="@style/Widget.CompuCel.Chip.Filtro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/periodo_todo" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -252,22 +291,55 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_4">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sin_historial"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/on_surface" />
+                    <include
+                        android:id="@+id/filaCompletadas"
+                        layout="@layout/fila_dato" />
 
-                    <TextView
+                    <include
+                        android:id="@+id/filaPromedio"
+                        layout="@layout/fila_dato"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_1"
-                        android:text="@string/sin_historial_detalle"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/on_surface_variant" />
+                        android:layout_marginTop="@dimen/space_3" />
+
+                    <include
+                        android:id="@+id/filaRepuestosUsados"
+                        layout="@layout/fila_dato"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3" />
+
+                    <include
+                        android:id="@+id/filaEnCurso"
+                        layout="@layout/fila_dato"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/seccion_historial"
+                android:textAppearance="@style/TextAppearance.CompuCel.Overline" />
+
+            <LinearLayout
+                android:id="@+id/listaHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvSinHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_2"
+                android:text="@string/sin_historial_detalle"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/on_surface_variant" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

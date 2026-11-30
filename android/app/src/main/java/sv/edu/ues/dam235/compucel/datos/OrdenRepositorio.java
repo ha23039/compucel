@@ -339,6 +339,16 @@ public class OrdenRepositorio {
         return dao.observarListaDeTecnico(tecnicoId, texto == null ? "" : texto.trim(), estado == null ? "" : estado.name());
     }
 
+    /** TEC-02: repuestos usados en las ordenes del tecnico. */
+    public LiveData<List<OrdenRepuestoEntity>> lineasDeTecnico(String tecnicoId) {
+        return dao.observarLineasDeTecnico(tecnicoId);
+    }
+
+    /** CLI-02: historial de ordenes del cliente (de la mas nueva a la mas vieja). */
+    public LiveData<List<OrdenEntity>> deCliente(String clienteId) {
+        return dao.observarDeCliente(clienteId);
+    }
+
     public LiveData<Integer> cuantasDeTecnico(String tecnicoId, OrdenEntity.Estado estado) {
         return dao.observarCuantasDeTecnico(tecnicoId, estado.name());
     }
