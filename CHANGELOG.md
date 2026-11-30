@@ -20,6 +20,7 @@ Aquí anotamos los cambios importantes de cada versión. El formato se basa en [
 - El Técnico no puede cancelar ni tocar órdenes ajenas (se valida también en los repositorios). Su teléfono solo descarga sus órdenes, y si el administrador lo inactiva la sesión se cierra.
 - Base de datos local en versión 7 (rol y ficha de la cuenta, acceso del técnico, teléfono del cliente en la orden) y prueba de que una instalación de la v0.3.0 llega a la versión actual con sus datos.
 - Sincronización automática: los cambios pendientes se envían solos al volver internet y al abrir la app con conexión, con un aviso de cuántos se enviaron.
+- Inicio del Administrador con el resumen de órdenes (pendientes, en progreso y sin asignar) y el acceso rápido a Servicios como tarjeta, como los demás.
 - Historial de órdenes en el detalle del cliente (cada tarjeta abre la orden).
 - Detalle del técnico con estadísticas por periodo (7 días, mes o todo: reparaciones completadas, tiempo promedio, repuestos usados, órdenes en progreso) e historial de reparaciones.
 - El registro pide nombres, apellidos, nombre del negocio y teléfono. Base de datos local en versión 8 (negocio y teléfono de la cuenta); `usuarios` acepta esos dos campos en las reglas de Firestore.

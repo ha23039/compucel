@@ -69,9 +69,13 @@
     <string name="resumen_inactivos">Clientes inactivos</string>
     <string name="resumen_total">Total de clientes</string>
     <string name="resumen_pendientes">Por sincronizar</string>
+    <string name="seccion_ordenes_resumen">Órdenes</string>
+    <string name="resumen_ord_pendientes">Pendientes</string>
+    <string name="resumen_ord_en_progreso">En progreso</string>
+    <string name="resumen_ord_sin_asignar">Sin asignar</string>
     <string name="acceso_nuevo_cliente">Nuevo cliente</string>
     <string name="acceso_clientes">Clientes</string>
-    <string name="acceso_servicios">servicios</string>
+    <string name="acceso_servicios">Servicios</string>
     <string name="acceso_ubicacion">Ubicación</string>
     <string name="acceso_sincronizar">Sincronizar</string>
     <string name="acceso_perfil">Perfil</string>

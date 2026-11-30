@@ -41,6 +41,15 @@ public class InicioFragment extends Fragment {
         TextView tvTotal = view.findViewById(R.id.tvTotal);
         TextView tvPendientes = view.findViewById(R.id.tvPendientes);
         View banner = view.findViewById(R.id.bannerSinConexion);
+        sv.edu.ues.dam235.compucel.datos.OrdenRepositorio ordenes = Proveedor.ordenes(requireContext());
+        TextView tvOrdPendientes = view.findViewById(R.id.tvOrdPendientes);
+        TextView tvOrdEnProgreso = view.findViewById(R.id.tvOrdEnProgreso);
+        TextView tvOrdSinAsignar = view.findViewById(R.id.tvOrdSinAsignar);
+        ordenes.cuantas(sv.edu.ues.dam235.compucel.datos.local.OrdenEntity.Estado.PENDIENTE).observe(getViewLifecycleOwner(),
+                n -> tvOrdPendientes.setText(String.valueOf(n == null ? 0 : n)));
+        ordenes.cuantas(sv.edu.ues.dam235.compucel.datos.local.OrdenEntity.Estado.EN_PROGRESO).observe(getViewLifecycleOwner(),
+                n -> tvOrdEnProgreso.setText(String.valueOf(n == null ? 0 : n)));
+        ordenes.sinAsignar().observe(getViewLifecycleOwner(), n -> tvOrdSinAsignar.setText(String.valueOf(n == null ? 0 : n)));
         ImageView ivAtencion = view.findViewById(R.id.ivAtencion);
         TextView tvAtencionTitulo = view.findViewById(R.id.tvAtencionTitulo);
         TextView tvAtencionDetalle = view.findViewById(R.id.tvAtencionDetalle);
