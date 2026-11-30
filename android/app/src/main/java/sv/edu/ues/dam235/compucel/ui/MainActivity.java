@@ -147,6 +147,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        if (Red.hayInternet(this) && pendientes.getValue() != null && pendientes.getValue() > 0) {
+            SincronizarAccion.automatica(this);
+        }
         if (esTecnico && Red.hayInternet(this)) {
             String tecnicoId = Proveedor.sesion(this).tecnicoIdActual();
             if (tecnicoId != null) {
@@ -305,7 +308,13 @@ public class MainActivity extends AppCompatActivity {
         callbackRed = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities capacidades) {
-                hayRed.postValue(capacidades.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED));
+                boolean conectado = capacidades.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                boolean antes = !Boolean.FALSE.equals(hayRed.getValue());
+                hayRed.postValue(conectado);
+                // Al volver internet se envian solos los cambios hechos sin conexion
+                if (conectado && !antes) {
+                    runOnUiThread(() -> SincronizarAccion.automatica(MainActivity.this));
+                }
             }
 
             @Override

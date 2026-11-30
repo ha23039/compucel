@@ -22,6 +22,40 @@ public final class SincronizarAccion {
     private SincronizarAccion() {
     }
 
+    // Evita dos envios a la vez cuando la red vuelve y la pantalla se reabre al mismo tiempo
+    private static final java.util.concurrent.atomic.AtomicBoolean enCurso = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * Envio automatico: se llama cuando vuelve internet (por ejemplo al salir del modo avion) o al abrir la app
+     * con cambios pendientes. Solo avisa si envio algo o si algo fallo.
+     */
+    public static void automatica(Activity activity) {
+        if (!enCurso.compareAndSet(false, true)) {
+            return;
+        }
+        Proveedor.sincronizador(activity).sincronizarTodo(new Resultado<ResumenSync>() {
+            @Override
+            public void exito(ResumenSync resumen) {
+                ultimoResumen = resumen;
+                if (resumen.fallidos == 0) {
+                    Proveedor.sesion(activity).guardarUltimaSincronizacion(System.currentTimeMillis());
+                }
+                enCurso.set(false);
+                if (resumen.enviados > 0 || resumen.fallidos > 0) {
+                    activity.runOnUiThread(() -> Toast.makeText(activity, resumen.fallidos > 0
+                            ? activity.getResources().getQuantityString(R.plurals.sync_fallidos, resumen.fallidos, resumen.fallidos)
+                            : activity.getResources().getQuantityString(R.plurals.sync_auto_enviados, resumen.enviados, resumen.enviados),
+                            Toast.LENGTH_LONG).show());
+                }
+            }
+
+            @Override
+            public void error(Exception e) {
+                enCurso.set(false);
+            }
+        });
+    }
+
     public static ResumenSync ultimoResumen() {
         return ultimoResumen;
     }

@@ -44,4 +44,10 @@
     <string name="restablecer_clave">Restablecer contraseña</string>
     <string name="restablecer_clave_mensaje">Escribe una contraseña temporal nueva para %s. Necesitas conexión a internet.</string>
     <string name="restablecer_clave_hecho">Contraseña restablecida</string>
+
+    <!-- Sincronizacion automatica al volver internet -->
+    <plurals name="sync_auto_enviados">
+        <item quantity="one">Volvió internet: %d cambio enviado a la nube</item>
+        <item quantity="other">Volvió internet: %d cambios enviados a la nube</item>
+    </plurals>
 </resources>
