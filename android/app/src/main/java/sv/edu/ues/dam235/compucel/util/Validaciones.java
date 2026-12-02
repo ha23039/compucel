@@ -14,6 +14,10 @@ public final class Validaciones {
     private static final Pattern CLAVE = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,72}$");
     private static final Pattern DUI = Pattern.compile("^\\d{8}-\\d$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{4}-\\d{4}$");
+    // Letras de cualquier idioma (con tildes y la enie) y espacios, nada de simbolos ni numeros
+    private static final Pattern LETRAS_Y_ESPACIOS = Pattern.compile("^[\\p{L} ]+$");
+    // Igual, pero tambien con numeros (nombre de un negocio: "Celulares 24 Horas")
+    private static final Pattern LETRAS_NUMEROS_Y_ESPACIOS = Pattern.compile("^[\\p{L}\\p{N} ]+$");
     private static final int LARGO_MINIMO_NOMBRE = 7;
 
     private Validaciones() {
@@ -36,6 +40,16 @@ public final class Validaciones {
 
     public static boolean nombreValido(String nombre) {
         return nombre != null && nombre.trim().length() >= LARGO_MINIMO_NOMBRE;
+    }
+
+    /** Nombres y apellidos de persona: solo letras (con tildes) y espacios. */
+    public static boolean soloLetrasYEspacios(String texto) {
+        return texto != null && !texto.trim().isEmpty() && LETRAS_Y_ESPACIOS.matcher(texto).matches();
+    }
+
+    /** Nombre de un negocio: solo letras, numeros y espacios (sin simbolos raros). */
+    public static boolean soloLetrasNumerosYEspacios(String texto) {
+        return texto != null && !texto.trim().isEmpty() && LETRAS_NUMEROS_Y_ESPACIOS.matcher(texto).matches();
     }
 
     /** Formato 00000000-0. No se verifica el digito, solo la forma (lo pide el diseno). */

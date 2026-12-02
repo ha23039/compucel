@@ -20,9 +20,9 @@
     <string name="campo_apellidos">Apellidos</string>
     <string name="campo_negocio">Nombre del negocio</string>
     <string name="campo_telefono_registro">Teléfono</string>
-    <string name="error_nombres">Escribe tus nombres</string>
-    <string name="error_apellidos">Escribe tus apellidos</string>
-    <string name="error_negocio">Escribe el nombre del negocio</string>
+    <string name="error_nombres">Escribe tus nombres, solo letras</string>
+    <string name="error_apellidos">Escribe tus apellidos, solo letras</string>
+    <string name="error_negocio">Solo letras, números y espacios</string>
     <string name="campo_confirmar_clave">Confirmar contraseña</string>
     <string name="registro_creando">Creando cuenta…</string>
     <string name="registro_listo">Cuenta creada. Ya puedes iniciar sesión</string>

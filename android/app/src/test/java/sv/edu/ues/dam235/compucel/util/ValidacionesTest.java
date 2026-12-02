@@ -65,4 +65,29 @@ public class ValidacionesTest {
         assertFalse(Validaciones.duiValido("0123456a-8"));
         assertFalse(Validaciones.duiValido(null));
     }
+
+    @Test
+    public void nombresDePersonaSoloLlevanLetrasYEspacios() {
+        assertTrue(Validaciones.soloLetrasYEspacios("Erick Enrique"));
+        assertTrue(Validaciones.soloLetrasYEspacios("María José"));
+        assertTrue(Validaciones.soloLetrasYEspacios("Núñez"));
+        assertFalse(Validaciones.soloLetrasYEspacios("Juan@@#"));
+        assertFalse(Validaciones.soloLetrasYEspacios("Ana_Lopez"));
+        assertFalse(Validaciones.soloLetrasYEspacios("Pedro123"));
+        assertFalse(Validaciones.soloLetrasYEspacios("O'Brien"));
+        assertFalse(Validaciones.soloLetrasYEspacios("   "));
+        assertFalse(Validaciones.soloLetrasYEspacios(""));
+        assertFalse(Validaciones.soloLetrasYEspacios(null));
+    }
+
+    @Test
+    public void nombreDeNegocioLlevaLetrasNumerosYEspacios() {
+        assertTrue(Validaciones.soloLetrasNumerosYEspacios("Taller Santa Ana"));
+        assertTrue(Validaciones.soloLetrasNumerosYEspacios("Celulares 24 Horas"));
+        assertFalse(Validaciones.soloLetrasNumerosYEspacios("Taller <script>"));
+        assertFalse(Validaciones.soloLetrasNumerosYEspacios("Cell & Co"));
+        assertFalse(Validaciones.soloLetrasNumerosYEspacios("Taller\ud83d\ude00"));
+        assertFalse(Validaciones.soloLetrasNumerosYEspacios(" "));
+        assertFalse(Validaciones.soloLetrasNumerosYEspacios(null));
+    }
 }

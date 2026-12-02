@@ -91,18 +91,18 @@ public class RegistroActivity extends AppCompatActivity {
             Campos.mostrarError(tilCorreo, R.string.error_correo);
             valido = false;
         }
-        if (nombres.length() < 2) {
+        if (nombres.length() < 2 || !Validaciones.soloLetrasYEspacios(nombres)) {
             Campos.mostrarError(tilNombre, R.string.error_nombres);
             valido = false;
         }
-        if (apellidos.length() < 2) {
+        if (apellidos.length() < 2 || !Validaciones.soloLetrasYEspacios(apellidos)) {
             Campos.mostrarError(tilApellidos, R.string.error_apellidos);
             valido = false;
         } else if (nombres.length() >= 2 && !Validaciones.nombreValido(nombre)) {
             Campos.mostrarError(tilApellidos, R.string.error_nombre);
             valido = false;
         }
-        if (negocio.length() < 2) {
+        if (negocio.length() < 2 || !Validaciones.soloLetrasNumerosYEspacios(negocio)) {
             Campos.mostrarError(tilNegocio, R.string.error_negocio);
             valido = false;
         }
