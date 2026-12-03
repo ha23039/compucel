@@ -14,7 +14,7 @@ service cloud.firestore {
       allow create, update: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'claveHash', 'rol', 'tecnicoId', 'negocio', 'telefono', 'actualizadoEn'])
         && request.resource.data.correo == correo
         && request.resource.data.nombre is string
-        && request.resource.data.nombre.size() >= 7
+        && request.resource.data.nombre.size() >= 2
         && request.resource.data.claveHash is string
         && request.resource.data.claveHash.matches('^[$]2a[$]10[$].{53}$')
         && (!('rol' in request.resource.data) || request.resource.data.rol in ['ADMIN', 'TECNICO'])
